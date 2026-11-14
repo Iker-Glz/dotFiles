@@ -1,0 +1,8 @@
+# Created by install.sh when it moves your old configs out of the way
+backup/
+# Editor / OS junk
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

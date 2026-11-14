@@ -1,0 +1,84 @@
+# Official Arch repo packages. One per line, # for comments.
+# Installed by: ./install.sh --packages
+
+# ── Base / system ──
+base-devel
+git
+github-cli
+networkmanager
+network-manager-applet
+bluez
+bluez-utils
+blueman
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+pavucontrol
+brightnessctl
+playerctl
+power-profiles-daemon
+ntfs-3g                 # read/write your Windows partition
+unzip
+wget
+man-db
+reflector
+
+# ── Hyprland desktop ──
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+hyprpaper
+hyprlock
+hypridle
+hyprpolkitagent
+uwsm
+sddm                    # login screen
+qt5-wayland
+qt6-wayland
+waybar
+mako
+rofi                    # rofi >= 2.0 supports Wayland natively
+rofi-calc
+rofi-emoji
+wl-clipboard
+cliphist
+grim
+slurp
+
+# ── Apps ──
+kitty
+thunar
+thunar-archive-plugin
+gvfs
+file-roller
+firefox
+btop
+fastfetch
+nwg-look                # GUI to set GTK theme / icons / cursor
+
+# ── Fonts & icons ──
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+papirus-icon-theme
+
+# ── Terminal goodies ──
+zsh
+starship
+fzf
+ripgrep
+fd
+bat
+eza
+zoxide
+lazygit
+
+# ── Coding / FRC ──
+# WPILib ships its own JDK + VS Code, but a system JDK is handy for
+# running gradle outside the WPILib VS Code.
+jdk17-openjdk
+python
+python-pip
+cmake

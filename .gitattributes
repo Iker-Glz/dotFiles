@@ -1,0 +1,8 @@
+# Force Linux line endings even when you edit/clone this repo on Windows.
+# Without this, Git for Windows may convert files to CRLF and shell scripts /
+# Hyprland configs will break once you're on Arch.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

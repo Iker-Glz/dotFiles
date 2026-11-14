@@ -1,0 +1,33 @@
+/* rofi — the Alt+Space launcher (PowerToys Run replacement)
+ *
+ * Modes you get:
+ *   drun        apps               (default when you press Alt+Space)
+ *   run         any command in $PATH
+ *   window      jump to an open window
+ *   filebrowser browse files
+ *   calc        calculator  (needs rofi-calc)
+ *   emoji       emoji picker (needs rofi-emoji)
+ * Switch modes inside rofi with Ctrl+Tab / Shift+Right.
+ */
+configuration {
+    modi: "drun,run,window,filebrowser";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "kitty";
+    drun-display-format: "{name}";
+    display-drun: "  Apps";
+    display-run: "  Run";
+    display-window: "  Windows";
+    display-filebrowser: "  Files";
+    display-calc: "  Calc";
+    font: "JetBrainsMono Nerd Font 12";
+    matching: "fuzzy";          /* "vsc" finds "Visual Studio Code" */
+    sort: true;
+    sorting-method: "fzf";
+    kb-cancel: "Escape,Alt+space";   /* press Alt+Space again to close */
+    filebrowser {
+        directories-first: true;
+    }
+}
+
+@theme "~/.config/rofi/catppuccin.rasi"

@@ -64,7 +64,6 @@ Anything already in `~/.config` is moved to `backup/` (git-ignored), never delet
 
 ## TODO before / after installing
 
-- [ ] Set keyboard layout in `config/hypr/hyprland.conf` (`kb_layout`)
 - [ ] Set monitor resolution / refresh rate in `config/hypr/monitors.conf` (`hyprctl monitors`)
 - [ ] Add `wallpapers/wallpaper.jpg`
 - [ ] Read `docs/dual-boot-checklist.md` **before** touching partitions

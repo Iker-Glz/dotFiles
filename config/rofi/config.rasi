@@ -24,7 +24,6 @@ configuration {
     matching: "fuzzy";          /* "vsc" finds "Visual Studio Code" */
     sort: true;
     sorting-method: "fzf";
-    kb-cancel: "Escape,Alt+space";   /* press Alt+Space again to close */
     filebrowser {
         directories-first: true;
     }

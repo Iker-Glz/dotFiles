@@ -1,47 +1,70 @@
 # dotFiles
 
-My Arch Linux + Hyprland setup, built to code FRC robots with WPILib.
+My Arch Linux + Hyprland setup, built to code FRC robots with WPILib (and Android apps on the side).
 
-Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, rofi, waybar, mako, hyprlock).
+Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, rofi, waybar, mako, hyprlock, starship).
 
 ## What's in here
 
-| Folder | What it is |
+| Path | What it is |
 |---|---|
-| `config/hypr/` | Hyprland (window manager), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper) |
+| `config/hypr/` | Hyprland window manager (**Lua config**, Hyprland 0.57+), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper) |
 | `config/kitty/` | kitty terminal |
 | `config/rofi/` | **Alt+Space** launcher (PowerToys Run replacement) |
 | `config/waybar/` | Top bar (workspaces, clock, Wi-Fi, battery...) |
 | `config/mako/` | Notification popups |
-| `packages/` | Lists of packages to install (`pacman.txt` official, `aur.txt` AUR) |
-| `bin/` | My own scripts (get linked into `~/.local/bin`) |
+| `config/yazi/` | yazi, a file manager inside the terminal |
+| `config/git/` | Git settings + **delta** for readable diffs |
+| `config/starship.toml` | The terminal prompt (shows git branch, Java/Gradle in robot projects) |
+| `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers |
+| `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
+| `bin/` | My scripts (linked into `~/.local/bin`) |
 | `wallpapers/` | Put a `wallpaper.jpg` here |
-| `docs/` | Notes: dual-boot checklist, FRC/WPILib on Linux |
+| `docs/` | Dual-boot checklist, FRC/WPILib + Android on Linux, virtual machines |
+
+### Hyprland config files (`config/hypr/`)
+
+Hyprland 0.57 only reads **`hyprland.lua`** (the old `hyprland.conf` format is gone).
+It's split into small files: `programs.lua` (default apps), `monitors.lua`, `look.lua`,
+`input.lua`, `autostart.lua`, `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
+hyprlock, hypridle and hyprpaper still use their `.conf` files.
 
 ## Install (on Arch)
 
 ```bash
 git clone https://github.com/Iker-Glz/dotFiles.git ~/dotFiles
 cd ~/dotFiles
-./install.sh --dry-run     # preview, changes nothing
-./install.sh --packages    # install packages + link configs
+./install.sh --dry-run --packages   # preview, changes nothing
+./install.sh --packages             # install everything + link configs
 ```
 
-`install.sh` **symlinks** each `config/*` folder into `~/.config/`, so editing
-`~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
-Anything already in `~/.config` is moved to `backup/` (git-ignored), never deleted.
+`./install.sh --packages`:
+1. installs everything in `packages/` (plus the **AUR helper yay**), and **video drivers for your GPU** (Intel/AMD detected automatically; NVIDIA gets a warning with the setup guide)
+2. enables Wi-Fi, Bluetooth, the login screen and virtual machines (libvirt)
+3. adds you to the `kvm` + `libvirt` groups (Android emulator, VMs) and sets up podman for distrobox
+4. makes **zsh** your shell
+5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
+6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
+7. links the configs (below) and sets Firefox / Thunar as default apps, plus the VS Code keyring fix
+
+Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/` and `home/*` into `~`,
+so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
+Anything already there is moved to `backup/` (git-ignored), never deleted. Running it again is safe.
+
+**Reboot after the first install** (new groups and the shell change apply after a reboot).
 
 ## Keybinds (Windows-like)
 
-`SUPER` = Windows key.
+`SUPER` = Windows key. See all of them on the system with `hyprctl binds`.
 
 | Keys | Action | Windows equivalent |
 |---|---|---|
-| `Alt + Space` / `Super + Space` | App search (rofi) | PowerToys Run |
+| `Alt + Space` / `Super + Space` | App search (rofi), press again to close | PowerToys Run |
 | `Super + V` | Clipboard history | same |
 | `Super + Shift + S` | Screenshot region → clipboard | Snipping Tool |
 | `Print` | Full screenshot → `~/Pictures/Screenshots` | same |
 | `Super + E` | File manager (Thunar) | Explorer |
+| `Super + Shift + E` | yazi (file manager in the terminal) | |
 | `Super + L` | Lock | same |
 | `Super + .` | Emoji picker | same |
 | `Alt + F4` / `Super + Q` | Close window | same |
@@ -51,7 +74,7 @@ Anything already in `~/.config` is moved to `backup/` (git-ignored), never delet
 | `Super + 1..0` | Go to workspace N | Taskbar app N |
 | `Super + Shift + 1..0` | Move window to workspace N | |
 | `Super + Enter` / `Ctrl + Alt + T` | Terminal (kitty) | |
-| `Super + B` / `Super + C` | Browser / VS Code | |
+| `Super + B` / `Super + C` | Firefox / VS Code | |
 | `Alt + =` | Calculator in rofi | |
 | `Super + arrows` | Move focus | |
 | `Super + Shift + arrows` | Move window | Snap |
@@ -62,19 +85,39 @@ Anything already in `~/.config` is moved to `backup/` (git-ignored), never delet
 | `Super + Shift + M` | Log out of Hyprland | |
 | 3-finger swipe | Switch workspace | same |
 
+## Terminal cheat sheet (zsh)
+
+| Type | What it does |
+|---|---|
+| `frc-build` / `frc-deploy` / `frc-sim` | `./gradlew build / deploy / simulateJava` using **WPILib's JDK** (run inside a robot project) |
+| `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
+| `frc-fix-advantagescope` | One-time fix so AdvantageScope (from the WPILib installer) can start |
+| `y` | Browse files with yazi; when you quit, the terminal moves to that folder |
+| `z part-of-a-folder` | Jump to a folder you've visited before (zoxide) |
+| `Ctrl + R` | Fuzzy-search your command history (fzf) |
+| `ll` / `la` / `tree` | Nicer file lists (eza) |
+| `open file` | Open with the default app |
+| `update` | Update everything (`yay -Syu`, snapshot taken first on btrfs) |
+| `Ctrl + ←/→`, `Ctrl + Backspace`, `Home`/`End` | Work like in Windows |
+| `↑` / `↓` | History search for what you've already typed |
+| `→` | Accept the grey autosuggestion |
+
 ## TODO before / after installing
 
-- [ ] Set monitor resolution / refresh rate in `config/hypr/monitors.conf` (`hyprctl monitors`)
+- [ ] Read `docs/dual-boot-checklist.md` **before** touching partitions. In archinstall: **manual partitioning**,
+      a 1 GiB `/boot`, **btrfs**, **GRUB** with "Unified kernel images" and "removable location" **off**
+- [ ] Set monitor resolution / refresh rate in `config/hypr/monitors.lua` (`hyprctl monitors`)
 - [ ] Add `wallpapers/wallpaper.jpg`
-- [ ] Read `docs/dual-boot-checklist.md` **before** touching partitions
-- [ ] Read `docs/frc-wpilib.md`
+- [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
+- [ ] Sign in to GitHub from the terminal: `gh auth login`
+- [ ] Read `docs/frc-wpilib.md` (WPILib, AdvantageScope, Android Studio) and `docs/virtual-machines.md`
 
 ## Inspiration
 
 Ideas borrowed from:
-- [MaCaDo1136/PersonalDotfiles](https://github.com/MaCaDo1136/PersonalDotfiles) — package lists + setup scripts, hyprlock/hypridle, animations
-- [SolDoesTech/hyprland](https://github.com/SolDoesTech/hyprland) — kitty + Catppuccin Mocha, simple waybar layout
-- [hisuic/dotfiles](https://github.com/hisuic/dotfiles) — cliphist clipboard, kitty cursor trail, swallow, rofi
+- [MaCaDo1136/PersonalDotfiles](https://github.com/MaCaDo1136/PersonalDotfiles): package lists + setup scripts, hyprlock/hypridle, animations
+- [SolDoesTech/hyprland](https://github.com/SolDoesTech/hyprland): kitty + Catppuccin Mocha, simple waybar layout
+- [hisuic/dotfiles](https://github.com/hisuic/dotfiles): cliphist clipboard, kitty cursor trail, swallow, rofi
 
 ## Editing from Windows
 

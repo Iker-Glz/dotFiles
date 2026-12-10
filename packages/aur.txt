@@ -3,3 +3,5 @@
 visual-studio-code-bin     # official Microsoft build (extensions marketplace works)
 hyprshot                   # screenshots (Super+Shift+S)
 wlogout                    # power menu
+android-studio             # Android IDE (bundles its own JDK and SDK manager)
+virtio-win                 # Windows VM drivers ISO (faster disk/network in the VM)

@@ -19,10 +19,15 @@ brightnessctl
 playerctl
 power-profiles-daemon
 ntfs-3g                 # read/write your Windows partition
+os-prober               # lets GRUB find Windows for the boot menu
 unzip
 wget
 man-db
 reflector
+pciutils                # lspci (install.sh uses it to detect your GPU)
+xdg-utils               # default apps (browser, file manager)
+nano                    # simple terminal text editor
+fuse2                   # lets AppImage apps run (some FRC tools ship as AppImages)
 
 # ── Hyprland desktop ──
 hyprland
@@ -57,6 +62,24 @@ btop
 fastfetch
 nwg-look                # GUI to set GTK theme / icons / cursor
 
+# ── File manager extras ──
+tumbler                 # thumbnails in Thunar...
+ffmpegthumbnailer       # ...for videos
+poppler-glib            # ...and PDFs
+gvfs-mtp                # phones show up in the file manager
+gvfs-smb                # network shares (smb://) too
+yazi                    # file manager inside the terminal (Super+Shift+E / `y`)
+ffmpeg                  # yazi: video previews
+7zip                    # yazi: archive previews
+jq                      # yazi: JSON previews
+poppler                 # yazi: PDF previews
+imagemagick             # yazi: more image formats
+
+# ── Passwords / keyring ──
+gnome-keyring           # stores VS Code / GitHub / browser logins
+libsecret
+seahorse                # GUI to see saved passwords
+
 # ── Fonts & icons ──
 ttf-jetbrains-mono-nerd
 noto-fonts
@@ -66,7 +89,11 @@ papirus-icon-theme
 
 # ── Terminal goodies ──
 zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+zsh-completions
 starship
+git-delta               # nicer git diffs (configured in config/git/config)
 fzf
 ripgrep
 fd
@@ -82,3 +109,18 @@ jdk17-openjdk
 python
 python-pip
 cmake
+android-tools           # adb / fastboot for Android Studio and real phones
+
+# ── Virtual machines & containers ──
+qemu-desktop            # the VM engine (KVM)
+libvirt
+virt-manager            # VirtualBox-like GUI
+edk2-ovmf               # UEFI firmware (needed for Windows 11 VMs)
+swtpm                   # virtual TPM (needed for Windows 11 VMs)
+dnsmasq                 # VM networking
+distrobox               # run Ubuntu (or any distro) inside a terminal
+podman                  # container engine distrobox uses
+
+# ── Snapshots (only used if your disk is btrfs) ──
+snapper
+snap-pac                # automatic snapshot before/after every pacman update

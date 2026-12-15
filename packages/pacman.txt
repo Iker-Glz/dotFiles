@@ -71,7 +71,7 @@ gvfs-smb                # network shares (smb://) too
 yazi                    # file manager inside the terminal (Super+Shift+E / `y`)
 ffmpeg                  # yazi: video previews
 7zip                    # yazi: archive previews
-jq                      # yazi: JSON previews
+jq                      # yazi: JSON previews (frc-install and frc-vendordeps use it too)
 poppler                 # yazi: PDF previews
 imagemagick             # yazi: more image formats
 
@@ -104,12 +104,18 @@ lazygit
 
 # ── Coding / FRC ──
 # WPILib ships its own JDK + VS Code, but a system JDK is handy for
-# running gradle outside the WPILib VS Code.
-jdk17-openjdk
+# running gradle outside the WPILib VS Code. WPILib 2027 needs Java 25.
+jdk25-openjdk
 python
 python-pip
 cmake
 android-tools           # adb / fastboot for Android Studio and real phones
+# Needed by what `frc-install` downloads (WPILib, FIRST Driver Station, Choreo)
+avahi                   # finds the robot by its name, robot.local...
+nss-mdns                # ...and lets every program use that name
+libusb                  # Driver Station: game controllers
+libsm                   # Driver Station: only if you switch it to X11 mode
+webkit2gtk-4.1          # Choreo draws its window with this
 
 # ── Virtual machines & containers ──
 qemu-desktop            # the VM engine (KVM)

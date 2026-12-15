@@ -65,40 +65,22 @@ y() {
 }
 
 # ── FRC / WPILib ────────────────────────────────────────────────────
-# These run ./gradlew with WPILib's JDK (the same one WPILib's VS Code uses),
-# so you don't need to set JAVA_HOME yourself. Run them inside a robot project.
+# Run these inside a robot project. They use the Java of the WPILib version your project
+# is made for, so you don't need to set JAVA_HOME yourself (see bin/frc-gradle).
 #   frc-build    build the code
 #   frc-deploy   build + deploy to the robot (be connected to it first)
-#   frc-sim      run the simulator (Java projects)
+#   frc-sim      run the simulator
 #   frc-java     point JAVA_HOME at WPILib's JDK for this terminal
+# Installing and updating things:
+#   frc-install      WPILib, FIRST Driver Station and Choreo
+#   frc-vendordeps   Phoenix 6, ChoreoLib and LimelightLib in the project you're in
 
-_wpilib_jdk() {   # newest ~/wpilib/<year>/jdk
-    local -a jdks=(~/wpilib/*/jdk(N/On))
-    (( $#jdks )) && print -r -- $jdks[1]
-}
-
-_frc_gradle() {
-    if [[ ! -x ./gradlew ]]; then
-        print -u2 "No ./gradlew here, cd into your robot project first."
-        return 1
-    fi
-    local jdk=$(_wpilib_jdk)
-    if [[ -n $jdk ]]; then
-        JAVA_HOME=$jdk ./gradlew "$@"
-    else
-        ./gradlew "$@"
-    fi
-}
-
-frc-build()  { _frc_gradle build "$@" }
-frc-deploy() { _frc_gradle deploy "$@" }
-frc-sim()    { _frc_gradle simulateJava "$@" }
+frc-build()  { frc-gradle build "$@" }
+frc-deploy() { frc-gradle deploy "$@" }
+frc-sim()    { frc-gradle sim "$@" }
 frc-java() {
-    local jdk=$(_wpilib_jdk)
-    if [[ -z $jdk ]]; then
-        print -u2 "WPILib isn't installed in ~/wpilib yet."
-        return 1
-    fi
+    local jdk
+    jdk=$(frc-gradle --jdk) || return 1
     export JAVA_HOME=$jdk
     print "JAVA_HOME=$jdk"
 }

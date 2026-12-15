@@ -222,6 +222,23 @@ setup_grub() {
     run sudo grub-mkconfig -o /boot/grub/grub.cfg
 }
 
+# 2027 robots are found by name: robot.local. avahi looks up names like that on the network,
+# and every program can use them once /etc/nsswitch.conf says "mdns4_minimal". (The 4 is for
+# IPv4, which is what robots use. Without it, programs can wait for an IPv6 answer that never comes.)
+# https://wiki.archlinux.org/title/Avahi#Hostname_resolution
+setup_robot_names() {
+    run sudo systemctl enable --now avahi-daemon.service
+    if ! grep -qE '^hosts:.*mdns' /etc/nsswitch.conf; then
+        info "Letting programs find the robot by its name (robot.local)..."
+        # It goes right before the normal lookups (resolve or dns) and only answers .local names
+        run sudo sed -i -E '/^hosts:/ s/\b(resolve|dns)\b/mdns4_minimal [NOTFOUND=return] \1/' /etc/nsswitch.conf
+    fi
+    if systemctl is-active --quiet systemd-resolved.service; then
+        warn "systemd-resolved is running and can get in the way of robot.local. If that name doesn't work, read:"
+        warn "  https://wiki.archlinux.org/title/Avahi#systemd-resolved_prevents_nss-mdns_from_working"
+    fi
+}
+
 setup_system() {
     if ! is_arch; then return 0; fi
 
@@ -230,6 +247,7 @@ setup_system() {
     run sudo systemctl enable --now bluetooth.service
     run sudo systemctl enable sddm.service                 # login screen (starts next boot)
     run sudo systemctl enable --now libvirtd.service       # virtual machines
+    setup_robot_names
 
     # kvm: fast Android emulator + VMs.  libvirt: use virt-manager without a password
     local g
@@ -304,6 +322,7 @@ link_configs() {
 
     # My scripts -> ~/.local/bin
     for item in "$DOTFILES"/bin/*; do
+        [[ -x "$item" ]] || run chmod +x "$item"           # scripts added from Windows may not be marked executable
         link "$item" "$HOME/.local/bin/$(basename "$item")"
     done
     run mkdir -p "$HOME/Pictures/Screenshots"
@@ -356,3 +375,6 @@ if (( INSTALL_PKGS )); then
     info "Reboot now: new groups (kvm, libvirt), zsh and the login screen apply after a reboot."
 fi
 info "Then pick 'Hyprland' at the login screen. Check the config with:  hyprctl configerrors"
+if (( INSTALL_PKGS )); then
+    info "Last step, in a terminal: get WPILib, the FIRST Driver Station and Choreo with:  frc-install"
+fi

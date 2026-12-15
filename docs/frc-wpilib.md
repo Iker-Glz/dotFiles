@@ -1,39 +1,216 @@
 # FRC / WPILib (and Android Studio) on Arch
 
-**Short version:** write, build, deploy and simulate robot code on Arch.
-Boot into **Windows for competitions** (Driver Station on the field) and for the
-few tools that are Windows-only. Those tools can also run in the Windows VM
-([virtual-machines.md](virtual-machines.md)).
+**Short version:** write, build, deploy and simulate robot code on Arch, and drive the robot in practice.
+Boot into **Windows for competitions** (from Linux, the Driver Station can't connect to the field) and for
+Phoenix Tuner X, which also runs in the Windows VM ([virtual-machines.md](virtual-machines.md)).
+
+> **2027 is a big change.** Robots now use the **Systemcore** instead of the roboRIO, and WPILib 2027 only
+> works with Systemcore. For a robot that still has a roboRIO, keep using
+> [WPILib 2026](#wpilib-2026-for-robots-with-a-roborio): both can be installed at the same time.
+> The 2027 software is still in alpha (December 2026), so update often and expect some bugs.
 
 ## What runs where
 
 | Tool | On Arch? | Notes |
 |---|---|---|
-| **WPILib**: VS Code, Java/C++, gradle, build, deploy, simulation (Sim GUI, Glass) | ✅ | Officially WPILib supports Ubuntu on Linux, but Arch works. If something refuses to run, see [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) |
-| **AdvantageScope**, **Elastic** | ✅ | Included in the WPILib installer. Run `frc-fix-advantagescope` once |
-| **PathPlanner**, **Choreo** | ✅ | Linux downloads on their GitHub releases pages ([below](#pathplanner-and-choreo)) |
-| **Driver Station, 2027+** (SystemCore) | ⚠️ | The new Driver Station runs on Linux for practice, but **can't connect to the competition field (FMS)**. Use Windows at events |
-| **Driver Station, 2026 and older** (roboRIO) | ❌ | Windows only (FRC Game Tools), and so is the roboRIO Imaging Tool |
+| **WPILib 2027**: VS Code, Java/C++, gradle, build, deploy, simulator, Glass, SysId | ✅ | Officially, WPILib only supports Ubuntu 26.04 and Debian on Linux. It should work on Arch too, and if something refuses to run there's [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) |
+| **AdvantageScope**, **Elastic** | ✅ | Included in WPILib |
+| **Choreo**, **PathPlanner** | ✅ | `frc-install choreo`, and PathPlanner from the AUR ([below](#pathplanner-and-choreo)) |
+| **FIRST Driver Station** (Systemcore) | ⚠️ | For practice and at home. It **can't connect to the competition field (FMS)** from Linux: use Windows at events |
+| **Limelight** | ✅ | Its settings are a web page ([below](#limelight)) |
 | **REV Hardware Client 2** | ✅ | Has a Linux version ([below](#rev-hardware-client-2)). The old REV Hardware Client was Windows-only and is discontinued |
-| **Phoenix Tuner X** (CTRE) | ❌ | Windows 10/11 and Android only: use the Windows VM, Windows itself, or the Android app on a phone |
+| **Phoenix Tuner X** (CTRE) | ❌ | Windows (the VM is fine), Mac or iPhone ([below](#phoenix-tuner-x-and-canivore-ctre)) |
+| **Driver Station and Imaging Tool for the roboRIO** (2026 and older) | ❌ | Windows only (FRC Game Tools) |
 
-Sources: [The 2027 FIRST Driver Station (WPILib blog)](https://wpilib.org/blog/the-2027-first-driver-station),
+Sources: [2027 software and what works with what](https://github.com/wpilibsuite/SystemcoreTesting),
 [New for 2027 (WPILib docs)](https://docs.wpilib.org/en/latest/docs/yearly-overview/yearly-changelog.html),
+[The 2027 FIRST Driver Station (WPILib blog)](https://wpilib.org/blog/the-2027-first-driver-station),
 [REV Hardware Client 2 docs](https://docs.revrobotics.com/rev-hardware-client-2).
 
-## Installing WPILib
+## Installing and updating
 
-1. Download the **Linux** `.tar.gz` for this season from
-   https://github.com/wpilibsuite/allwpilib/releases
-2. Extract it and run `WPILibInstaller` inside.
-3. Choose **Everything**. It goes to `~/wpilib/<year>/` with its own JDK, its own VS Code,
-   AdvantageScope and Elastic. It also creates shortcuts, so all of them show up in **Alt+Space**.
-4. Run **`frc-fix-advantagescope`** once (it asks for your password). AdvantageScope won't start on
-   Linux until its `chrome-sandbox` helper is owned by root. Run it again after installing a new WPILib year.
+`frc-install` gets the programs that pacman and the AUR don't have. It downloads them from their official
+releases pages and compares every file with its checksum before installing it:
 
-Official guide: https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-2/wpilib-setup.html
+```bash
+frc-install            # install or update everything: Driver Station, Choreo and WPILib
+frc-install --check    # only show what's new and what you have
+```
 
-### If WPILib's VS Code forgets your GitHub login
+| One at a time | What you get | Where it goes |
+|---|---|---|
+| `frc-install ds` | FIRST Driver Station | `/opt/FirstDriverStation` (asks for your password) |
+| `frc-install choreo` | Choreo | `~/Applications/Choreo/` |
+| `frc-install wpilib` | WPILib with its own VS Code and Java, AdvantageScope, Elastic, Glass, SysId... | `~/.local/share/wpilib/<version>/` |
+
+- WPILib is a **3 GB** download and needs **12 GB** free while it installs. If the download gets cut off,
+  run the command again: it continues where it was.
+- Everything shows up in **Alt+Space** ("driver", "choreo", "wpilib", "elastic"...).
+- **To update, run `frc-install` again.** The `update` command (pacman and the AUR) doesn't update these.
+  Before getting a new WPILib, check that your libraries are ready for it ([next section](#versions-that-fit-together)).
+- **A specific version**: `frc-install wpilib=2027.0.0-alpha-8`. Works for `ds=` and `choreo=` too.
+- **By hand**, if `frc-install` can't do it: download WPILib's Linux `.tar.gz` from
+  https://github.com/wpilibsuite/allwpilib/releases, unpack it, run `WPILibInstaller` and choose **Everything**
+  ([official guide](https://docs.wpilib.org/en/latest/docs/zero-to-robot/step-2/wpilib-setup.html)).
+- **Old WPILib versions stay installed** next to the new one, several GB each. To delete one, remove its folder in
+  `~/.local/share/wpilib/`, its link in `~/wpilib/` and its shortcuts in `~/.local/share/applications/`
+  (they have the version in their name).
+
+## Versions that fit together
+
+During the alphas and betas everything has to match. This is the set for **WPILib 2027 Alpha 8** (December 2026).
+`frc-install` and `frc-vendordeps` already get the right programs and libraries. The Systemcore and the firmware
+of your CTRE devices you update yourself:
+
+| What | Version |
+|---|---|
+| The Systemcore's own software (OS image) | 14 or newer ([how to update it](#connecting-to-the-robot)) |
+| FIRST Driver Station | Alpha 7 or 8 |
+| Phoenix 6 | 26.70.0-alpha-2, with your CTRE devices on firmware **26.70.x** |
+| ChoreoLib and Choreo | both 2027.0.0-alpha-3 |
+| LimelightLib 2 | the one for "alpha 7 and newer" |
+
+WPILib keeps an [official list](https://github.com/wpilibsuite/SystemcoreTesting#software-compatibility) of what works
+with what. Vendor libraries can come out days or weeks after a new WPILib, so look there before updating WPILib.
+
+## Vendor libraries
+
+Inside a robot project:
+
+```bash
+frc-vendordeps            # add or update Phoenix 6, ChoreoLib and LimelightLib 2
+frc-vendordeps phoenix    # only one of them: phoenix, choreo or limelight
+frc-build                 # once, with internet, so gradle downloads them
+```
+
+It takes the newest version made for the WPILib version of that project. For all the others (REVLib,
+PathPlannerLib, AdvantageKit...) use WPILib's VS Code: `Ctrl+Shift+P` → **WPILib: Manage Vendor Libraries**.
+
+## Bringing a 2026 project to 2027
+
+1. Open the project in **WPILib VS Code 2027**. It offers to import it: say **Yes**. You get a new copy made
+   for 2027, and the 2026 project stays as it was.
+2. In the new copy, run `frc-vendordeps` and add your other libraries again.
+3. Fix what's left by hand. The import already renames WPILib's own classes, but not the vendors' ones:
+   `LimelightHelpers` is now [LimelightLib 2](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md),
+   and swerve code made by Phoenix Tuner X has to be generated again with its Preview version.
+
+## Terminal shortcuts (from `~/.zshrc`)
+
+Run these inside a robot project. They use the Java of the WPILib version your project is made for, so 2026
+and 2027 projects both work and you don't have to set up Java yourself.
+
+| Command | Runs |
+|---|---|
+| `frc-build` | `./gradlew build` |
+| `frc-deploy` | `./gradlew deploy` (be connected to the robot first) |
+| `frc-sim` | The simulator: `./gradlew run` (2026 projects: `simulateJava`, C++ projects: `simulateNative`) |
+| `frc-java` | Sets `JAVA_HOME` to that Java in this terminal (for running `./gradlew` yourself) |
+| `frc-gradle clean` | Any other gradle task, here `clean` |
+
+Extra options are passed along, e.g. `frc-deploy --offline`.
+
+**Simulator:** the project needs `includeDesktopSupport = true` in its `build.gradle`. The simulator window has
+its own small driver station. To use the real one, open it on the same computer, then in WPILib's VS Code press
+`Ctrl+Shift+P` → **WPILib: Simulate Robot Code** and tick **Use Real DriverStation**.
+For C++, WPILib only supports GCC 14, which is older than Arch's: if it gives you errors, simulate inside
+[Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) (`sudo apt install g++-14`).
+
+## FIRST Driver Station
+
+Open it from Alt+Space ("driver"). The first time, it asks you to press Space to check that the emergency stop
+works. Set your team number and it connects to the robot by itself.
+
+⚠️ **Its keyboard shortcuts work even when another window is focused.** Don't type anywhere else while the robot is enabled:
+
+| Keys | What they do |
+|---|---|
+| `Space` | **Emergency stop** (while the robot is enabled) |
+| `Enter` | Disable |
+| `Backspace` | Stop autonomous |
+| `[` + `]` + `\` | **Enable** |
+| `Left Ctrl` | Look for controllers again |
+| `Esc` + `I`, held for 1 second | Undo the emergency stop |
+
+- **Dashboard**: choose Elastic in its settings. If it can't find it after a WPILib update, open
+  http://localhost:6768/overrides.html (with the Driver Station open) and tell it the name of your new WPILib folder.
+- **Logs**: open http://localhost:6768 and click the log viewer (it's a built-in AdvantageScope).
+  The files are in `~/.local/share/FIRSTDriverStation/Logs/`.
+- **The window stays empty or never shows**: create `~/.local/share/FIRSTDriverStation/UIOverrides.txt` with the line
+  `DisableWayland=true`. If that's not enough, try `ForceSoftwareRendering=true`.
+- **Starting it from a terminal**: `cd /opt/FirstDriverStation && ./FirstDriverStation`. From your home folder it
+  can take minutes, because it looks at every file in the folder you start it from.
+- Its "docked" mode (a bar at the edge of the screen) doesn't exist on Wayland.
+
+## Connecting to the robot
+
+| Connected through | Address |
+|---|---|
+| Any of these | **`robot.local`** |
+| The robot's radio | `10.TE.AM.2` (team 1234: `10.12.34.2`) |
+| USB cable | `172.27.0.1` (on Windows it's `172.26.0.1`) |
+| The Systemcore's own Wi-Fi (`SYSTEMCORE-...`, the password is on its screen) | `172.30.0.1` |
+| Ethernet cable | Shown on its screen |
+| roboRIO (2026 and older), USB cable | `172.22.11.2` |
+
+- **Wi-Fi**: click the network icon in waybar, or run `nmtui`. A "no internet" warning is normal on robot networks.
+- **The Systemcore's web page** is http://robot.local: team number, cameras, extra packages.
+- **Updating the Systemcore**: download the `.llupdate` file from
+  https://github.com/LimelightVision/systemcore-os-public/releases (alpha and beta units have different files),
+  then upload it at the bottom of http://robot.local/configure.
+- **`robot.local` isn't found?** `ping robot.local` tells you if it's only one program. If nothing finds it, see if
+  avahi is running (`systemctl status avahi-daemon`), or use the number from the table.
+- Arch has **no firewall** turned on by default, so dashboards and deploys just work. If you ever add one,
+  allow the FRC ports and UDP port 5353 (the one `robot.local` uses).
+
+## Phoenix Tuner X and CANivore (CTRE)
+
+- For 2027 you need **Phoenix Tuner X Preview**: [Windows](https://apps.microsoft.com/detail/9n17ns6nm06v) (the
+  [Windows VM](virtual-machines.md) is fine) or [Mac/iPhone](https://testflight.apple.com/join/1kftrjGW).
+  It can be installed next to the normal one, which is for 2026.
+- **CANivore**: the Systemcore needs an extra package. Download the `canivore-usb` file for your OS image from
+  [CTRE's 2027 page](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md#downloads),
+  then http://robot.local → **Add Package**.
+- [CTRE's normal docs](https://v6.docs.ctr-electronics.com/en/stable/) still describe 2026. What's different in 2027 is
+  on that 2027 page.
+
+## Limelight
+
+- **Vision is built into the Systemcore**: plug a USB camera into it and open the cameras tab of http://robot.local.
+- **Limelight cameras** need the [2027 beta image](https://drive.google.com/drive/folders/1NwZB1yKtuCkDpp5WSTrInyImtRlClsnv).
+- **Limelight Hardware Manager** has a [Linux version](https://downloads.limelightvision.io/software/LimelightHardwareManager-x86_64_2_0_13.AppImage.zip):
+  unzip it and make the `.AppImage` executable (`chmod +x`). `fuse2`, which AppImages need, is already installed.
+- The code uses LimelightLib 2 ([how to use it](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md)).
+
+## PathPlanner and Choreo
+
+- **PathPlanner**: `yay -S pathplanner-bin`. From then on, `update` keeps it up to date.
+- **Choreo**: `frc-install choreo`. Use the Choreo and ChoreoLib of the same year: the 2027 Choreo writes
+  its Java code for WPILib 2027. For a 2026 project: `frc-install choreo=2026.0.3` (it replaces the 2027 one).
+- **Choreo opens an empty window** (it can happen with NVIDIA): start it with
+  `WEBKIT_DISABLE_DMABUF_RENDERER=1 ~/Applications/Choreo/choreo`. If that fixes it, put
+  `env WEBKIT_DISABLE_DMABUF_RENDERER=1 ` at the start of the `Exec=` line in `~/.local/share/applications/choreo.desktop`
+  (updating Choreo resets that file).
+
+## REV Hardware Client 2
+
+- Get the Linux version from REV's website (start at the [REV Hardware Client 2 docs](https://docs.revrobotics.com/rev-hardware-client-2)).
+- It only talks to devices on **2026 firmware or newer**. Older SPARKs need one update through
+  **Recovery Mode** first. If that won't work on Linux, do it once from Windows or the VM.
+- If it doesn't see a SPARK plugged in over USB, follow REV's Linux notes: on Linux your user has to
+  be in the right group to use REV USB devices. Their changelog has a Linux fix for exactly this.
+
+## WPILib 2026, for robots with a roboRIO
+
+```bash
+frc-install wpilib=2026.2.1
+```
+
+This downloads it and tells you how to open its installer, because 2026 can only be installed from a window.
+Choose **Everything**. It goes to `~/wpilib/2026/`, and the `frc-...` shortcuts use it in your 2026 projects by themselves.
+Driving a roboRIO robot still needs Windows, with the Driver Station from the FRC Game Tools.
+
+## If WPILib's VS Code forgets your GitHub login
 
 WPILib's VS Code can't find the keyring (where logins are saved) on Hyprland by itself.
 `install.sh` fixes this for the normal VS Code (`code`). If WPILib's copy warns about the
@@ -44,61 +221,31 @@ WPILib's VS Code can't find the keyring (where logins are saved) on Hyprland by 
 "password-store": "gnome-libsecret",
 ```
 
-## Terminal shortcuts (from `~/.zshrc`)
+## If AdvantageScope doesn't open
 
-Run these inside a robot project. They use the JDK from the newest `~/wpilib/<year>/`,
-so you don't have to set up Java yourself.
+Run `frc-fix-advantagescope` (it asks for your password). The normal Arch kernel doesn't need it, but
+`linux-hardened` does. Run it again after each WPILib update.
 
-| Command | Runs |
-|---|---|
-| `frc-build` | `./gradlew build` |
-| `frc-deploy` | `./gradlew deploy` (be connected to the robot first) |
-| `frc-sim` | `./gradlew simulateJava` (C++ projects: `./gradlew simulateNative`) |
-| `frc-java` | Sets `JAVA_HOME` to WPILib's JDK in this terminal (for running `./gradlew` yourself) |
+## If a window is grey or tiny
 
-Extra options are passed along, e.g. `frc-deploy --offline`.
-
-## Connecting to the robot
-
-- **Robot Wi-Fi**: click the network icon in waybar, or run `nmtui`.
-  A "no internet" warning is normal on robot networks.
-- **USB**: plug in the controller. For the roboRIO it's `172.22.11.2`.
-- **Ethernet**: works like on Windows.
-- Arch has **no firewall** turned on by default, so NetworkTables, dashboards and deploys just work.
-  If you ever add a firewall, allow the FRC ports.
-
-## Java tools on Hyprland
-
-- **Blank grey windows** (Shuffleboard, SmartDashboard, Sim GUI, some Java tools):
+- **Blank grey windows** in Java programs (Android Studio, and Shuffleboard or SmartDashboard from 2026):
   `config/hypr/hyprland.lua` already sets `_JAVA_AWT_WM_NONREPARENTING=1`, which fixes it.
 - **Small windows on a scaled screen**: `config/hypr/monitors.lua` keeps X11 apps (most Java tools,
   Android Studio) sharp with `force_zero_scaling`, but that also means they aren't enlarged. If your
   screen scale is above 1 and they look too small, delete that line: they get bigger but a bit blurry.
 
-## PathPlanner and Choreo
+## If a WPILib tool won't run: Ubuntu in a box
 
-Download the **Linux** file from each releases page:
-- PathPlanner: https://github.com/mjansen4857/pathplanner/releases
-- Choreo: https://github.com/SleipnirGroup/Choreo/releases
+WPILib's official Linux is Ubuntu. `distrobox` (installed) runs an Ubuntu terminal inside Arch.
+Apps from it open as normal windows:
 
-Put them in `~/Applications/`. An `.AppImage` file needs `chmod +x` first. `fuse2`, which AppImages need,
-is in `packages/pacman.txt`. To make an app show up in **Alt+Space**, create
-`~/.local/share/applications/pathplanner.desktop`, and change `Exec=` to the file you downloaded:
-
-```ini
-[Desktop Entry]
-Type=Application
-Name=PathPlanner
-Exec=/home/YOUR_USER/Applications/PathPlanner/pathplanner
+```bash
+distrobox create --name ubuntu --image ubuntu:26.04 --home ~/distrobox/ubuntu
+distrobox enter ubuntu
 ```
 
-## REV Hardware Client 2
-
-- Get the Linux version from REV's website (start at the [REV Hardware Client 2 docs](https://docs.revrobotics.com/rev-hardware-client-2)).
-- It only talks to devices on **2026 firmware or newer**. Older SPARKs need one update through
-  **Recovery Mode** first. If that won't work on Linux, do it once from Windows or the VM.
-- If it doesn't see a SPARK plugged in over USB, follow REV's Linux notes: on Linux your user has to
-  be in the right group to use REV USB devices. Their changelog has a Linux fix for exactly this.
+`--home` gives the box its own home folder, so a WPILib installed inside it doesn't mix with the
+one you have on Arch. Inside the box, `distrobox-export --app <name>` adds an app to Alt+Space.
 
 ## Android Studio
 
@@ -117,21 +264,9 @@ Exec=/home/YOUR_USER/Applications/PathPlanner/pathplanner
 - **Real phone**: turn on USB debugging on the phone, plug it in, run `adb devices`.
   If it says "no permissions", see https://wiki.archlinux.org/title/Android#Configuring_adb
 
-## If a WPILib tool won't run: Ubuntu in a box
-
-WPILib's official Linux is Ubuntu. `distrobox` (installed) runs an Ubuntu terminal inside Arch.
-Apps from it open as normal windows:
-
-```bash
-distrobox create --name ubuntu --image ubuntu:latest --home ~/distrobox/ubuntu
-distrobox enter ubuntu
-```
-
-`--home` gives the box its own home folder, so a WPILib installed inside it doesn't overwrite
-the one in your real `~/wpilib`. Inside the box, `distrobox-export --app <name>` adds an app to Alt+Space.
-
 ## Windows-only tools
 
 Use the **Windows VM** for Phoenix Tuner X and the roboRIO Imaging Tool (2026 and older), with the
 device's USB handed to the VM. See [virtual-machines.md](virtual-machines.md).
-**Don't drive the robot from the VM**: use real Windows (reboot) for the Driver Station.
+**Don't drive the robot from the VM**: use the Driver Station on Arch, or real Windows (reboot) for a roboRIO
+robot and for competitions.

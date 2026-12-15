@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Adds (or updates) these vendor libraries in the robot project you're in, choosing the
+# newest one made for the project's WPILib version:
+#
+#   frc-vendordeps             Phoenix 6 (CTRE), ChoreoLib and LimelightLib 2
+#   frc-vendordeps phoenix     only Phoenix 6. Also: choreo, limelight
+#
+# For any other library (REV, PathPlanner...) use WPILib's VS Code:
+# Ctrl+Shift+P -> "WPILib: Manage Vendor Libraries"
+set -euo pipefail
+shopt -s nullglob
+
+# The same list WPILib's VS Code shows. There's one per WPILib version
+MARKET=https://frcmaven.wpi.edu/artifactory/vendordeps/vendordep-marketplace
+LIMELIGHT=https://limelightvision.github.io/limelightlib-public
+
+info() { printf '\e[1;34m::\e[0m %s\n' "$*"; }
+warn() { printf '\e[1;33m!!\e[0m %s\n' "$*" >&2; }
+die()  { printf '\e[1;31mxx\e[0m %s\n' "$*" >&2; exit 1; }
+
+for arg in "$@"; do
+    case "$arg" in
+        phoenix|choreo|limelight) ;;
+        -h|--help) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *)         die "Unknown library: $arg   (see: frc-vendordeps --help)" ;;
+    esac
+done
+if (( ! $# )); then set -- phoenix choreo limelight; fi
+
+prefs=.wpilib/wpilib_preferences.json
+[[ -f $prefs ]] || die "This isn't a robot project (no $prefs). cd into one first."
+year="$(jq -r '.projectYear // empty' "$prefs")"      # 2026, 2027_alpha7, 2027_beta1...
+[[ -n $year ]] || die "$prefs doesn't say which WPILib version the project uses."
+
+# Downloads a small file into $reply. Fails if the server says it doesn't exist. Without
+# internet nothing else here can work either, so then the whole script stops.
+get() {   # get <link>
+    local status=0
+    reply="$(curl -fsSL "$1" 2>/dev/null)" || status=$?
+    case "$status" in
+        0)  return 0 ;;
+        22) return 1 ;;                                # the server answered with an error, like "404 not found"
+        *)  die "Can't reach ${1%/*}. Check your internet and run this again." ;;
+    esac
+}
+
+# The file of one library that is already in the project, if there is one
+current_file() {   # current_file <uuid>
+    local file
+    for file in vendordeps/*.json; do
+        if [[ "$(jq -r '.uuid // empty' "$file" 2>/dev/null)" == "$1" ]]; then echo "$file"; return 0; fi
+    done
+}
+
+# Saves a library's JSON file in vendordeps/
+save() {   # save <name> <JSON>
+    local name="$1" json="$2" uuid version made_for file other old_version=""
+    uuid="$(jq -r '.uuid // empty' <<<"$json" 2>/dev/null)" || true
+    version="$(jq -r '.version // empty' <<<"$json" 2>/dev/null)" || true
+    file="$(jq -r '.fileName // empty' <<<"$json" 2>/dev/null)" || true
+    file="vendordeps/${file##*/}"
+    if [[ -z $uuid || -z $version || $file != *.json ]]; then
+        warn "$name: what I downloaded isn't a vendor library, skipping it."
+        return 1
+    fi
+    made_for="$(jq -r '.wpilibYear // .frcYear // empty' <<<"$json")"
+    if [[ -n $made_for && $made_for != "$year" ]]; then
+        warn "$name $version is for WPILib $made_for, but this project uses $year. Skipping it."
+        return 1
+    fi
+
+    # Some libraries can't be together (Phoenix 6 and Phoenix 6 Replay, for example)
+    while read -r other; do
+        other="$(current_file "$other")"
+        if [[ -n $other ]]; then
+            warn "$name can't be used together with $other, which this project already has. Skipping it."
+            return 1
+        fi
+    done < <(jq -r '.conflictsWith[]?.uuid' <<<"$json")
+
+    # Remove its old version too: the file name can be different, and having a library twice breaks the build
+    mkdir -p vendordeps && printf '%s\n' "$json" > "$file.new" || return 1
+    while other="$(current_file "$uuid")" && [[ -n $other ]]; do
+        old_version="$(jq -r '.version // "?"' "$other")"
+        rm "$other" || return 1
+    done
+    mv "$file.new" "$file" || return 1
+    saved=1
+
+    case "$old_version" in
+        "")         info "$name $version added" ;;
+        "$version") info "$name $version (already the newest)" ;;
+        *)          info "$name $old_version -> $version" ;;
+    esac
+}
+
+from_marketplace() {   # from_marketplace <name> <uuid>
+    local name="$1" uuid="$2" list newest path
+    if ! get "$MARKET/$year.json"; then
+        warn "$name: WPILib hasn't published its library list for $year yet."
+        return 1
+    fi
+    list="$reply"
+    # Newest version = last one after sorting. "~" makes 2027.0.0-alpha-3 come before 2027.0.0
+    newest="$(jq -r --arg uuid "$uuid" '.[] | select(.uuid == $uuid) | .version' <<<"$list" |
+        sed 's/-/~/' | sort -V | tail -n1 | sed 's/~/-/')"
+    if [[ -z $newest ]]; then
+        warn "$name has no version for WPILib $year yet."
+        return 1
+    fi
+    path="$(jq -r --arg uuid "$uuid" --arg version "$newest" \
+        'first(.[] | select(.uuid == $uuid and .version == $version)) | .path' <<<"$list")"
+    if ! get "$MARKET/$path"; then
+        warn "$name: it's in WPILib's list, but the file isn't there: $MARKET/$path"
+        return 1
+    fi
+    save "$name" "$reply"
+}
+
+# Limelight isn't in WPILib's list: it has one file per WPILib version, like LimelightLib-alpha7.json
+from_limelight() {
+    if [[ ${year:0:4} =~ ^20[0-9][0-9]$ ]] && (( ${year:0:4} <= 2026 )); then
+        info "LimelightLib 2 is for 2027 and newer. A $year project uses LimelightHelpers.java instead."
+        return 0
+    fi
+    if ! get "$LIMELIGHT/LimelightLib-${year#*_}.json"; then
+        warn "LimelightLib 2: no file for WPILib $year yet. The current links are in"
+        warn "  https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md"
+        return 1
+    fi
+    save "LimelightLib 2" "$reply"
+}
+
+info "This project uses WPILib $year"
+saved=0
+failed=0
+for lib in "$@"; do
+    case "$lib" in
+        phoenix)   from_marketplace "Phoenix 6" e995de00-2c64-4df5-8831-c1441420ff19 || failed=1 ;;
+        choreo)    from_marketplace "ChoreoLib" b5e23f0a-dac9-4ad2-8dd6-02767c520aca || failed=1 ;;
+        limelight) from_limelight || failed=1 ;;
+    esac
+done
+if (( saved )); then info "Now run frc-build once with internet, so gradle downloads the libraries."; fi
+exit "$failed"

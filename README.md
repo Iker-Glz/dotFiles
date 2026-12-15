@@ -1,6 +1,6 @@
 # dotFiles
 
-My Arch Linux + Hyprland setup, built to code FRC robots with WPILib (and Android apps on the side).
+My Arch Linux + Hyprland setup, built to code FRC robots with WPILib 2027 (and Android apps on the side).
 
 Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, rofi, waybar, mako, hyprlock, starship).
 
@@ -40,7 +40,7 @@ cd ~/dotFiles
 
 `./install.sh --packages`:
 1. installs everything in `packages/` (plus the **AUR helper yay**), and **video drivers for your GPU** (Intel/AMD detected automatically; NVIDIA gets a warning with the setup guide)
-2. enables Wi-Fi, Bluetooth, the login screen and virtual machines (libvirt)
+2. enables Wi-Fi, Bluetooth, the login screen, virtual machines (libvirt) and finding the robot by name (`robot.local`)
 3. adds you to the `kvm` + `libvirt` groups (Android emulator, VMs) and sets up podman for distrobox
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
@@ -52,6 +52,12 @@ so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `gi
 Anything already there is moved to `backup/` (git-ignored), never deleted. Running it again is safe.
 
 **Reboot after the first install** (new groups and the shell change apply after a reboot).
+
+Then get the robot software (WPILib, FIRST Driver Station and Choreo), which isn't in the package lists:
+
+```bash
+frc-install
+```
 
 ## Keybinds (Windows-like)
 
@@ -89,9 +95,10 @@ Anything already there is moved to `backup/` (git-ignored), never deleted. Runni
 
 | Type | What it does |
 |---|---|
-| `frc-build` / `frc-deploy` / `frc-sim` | `./gradlew build / deploy / simulateJava` using **WPILib's JDK** (run inside a robot project) |
+| `frc-install` | Install or update **WPILib, the FIRST Driver Station and Choreo** (`--check` only shows what's new) |
+| `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
+| `frc-vendordeps` | Add or update Phoenix 6, ChoreoLib and LimelightLib 2 in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
-| `frc-fix-advantagescope` | One-time fix so AdvantageScope (from the WPILib installer) can start |
 | `y` | Browse files with yazi; when you quit, the terminal moves to that folder |
 | `z part-of-a-folder` | Jump to a folder you've visited before (zoxide) |
 | `Ctrl + R` | Fuzzy-search your command history (fzf) |
@@ -110,7 +117,8 @@ Anything already there is moved to `backup/` (git-ignored), never deleted. Runni
 - [ ] Add `wallpapers/wallpaper.jpg`
 - [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
-- [ ] Read `docs/frc-wpilib.md` (WPILib, AdvantageScope, Android Studio) and `docs/virtual-machines.md`
+- [ ] Get WPILib, the Driver Station and Choreo: `frc-install`
+- [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio) and `docs/virtual-machines.md`
 
 ## Inspiration
 

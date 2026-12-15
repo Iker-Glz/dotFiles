@@ -1,7 +1,7 @@
 # Virtual machines (virt-manager)
 
-Mainly for a **Windows 11 VM** that runs the Windows-only robot tools (Phoenix Tuner X,
-roboRIO Imaging Tool) without rebooting. For an Ubuntu terminal, distrobox is lighter
+Mainly for a **Windows 11 VM** that runs the Windows-only robot tools (Phoenix Tuner X, and the
+roboRIO Imaging Tool for 2026 robots) without rebooting. For an Ubuntu terminal, distrobox is lighter
 than a VM ([frc-wpilib.md](frc-wpilib.md#if-a-wpilib-tool-wont-run-ubuntu-in-a-box)).
 
 ## What `install.sh --packages` already did
@@ -53,10 +53,14 @@ It disappears from Arch and shows up in Windows. Untick it to give it back.
   (an STM32 bootloader / "DFU" device). When that appears, redirect it too.
 - To give a device to the VM every time it starts: shut the VM down → Show virtual hardware →
   **Add Hardware → USB Host Device**.
-- Phoenix Tuner X can also reach CTRE devices over the robot network, without USB.
+- Phoenix Tuner X can also reach CTRE devices over the robot network, without USB. If it can't find
+  `robot.local` from the VM, type the robot's address (`10.TE.AM.2`) instead.
+- For 2027 robots, install **Phoenix Tuner X Preview**
+  ([link and details](frc-wpilib.md#phoenix-tuner-x-and-canivore-ctre)).
 
 **Don't drive the robot from the VM.** The Driver Station needs exact timing and direct
-joystick access. For driving and at competitions, reboot into real Windows.
+joystick access. Use the Driver Station on Arch to practice (2027 robots), and reboot into real
+Windows for competitions and for robots with a roboRIO.
 
 ## Backups
 

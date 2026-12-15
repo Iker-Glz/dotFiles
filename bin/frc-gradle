@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Runs ./gradlew with the Java of the WPILib version your robot project uses, so
+# 2026 (roboRIO) and 2027 (Systemcore) projects both build on the same computer.
+# The frc-build / frc-deploy / frc-sim / frc-java shortcuts in ~/.zshrc use this.
+#
+#   frc-gradle build     any gradle task, with extra options if you like
+#   frc-gradle sim       the simulator (its task has a different name in 2027)
+#   frc-gradle --jdk     only print the Java folder that would be used
+set -euo pipefail
+shopt -s nullglob
+
+die() { echo "$*" >&2; exit 1; }
+
+# One value from the project's WPILib settings, for example projectYear -> 2027_alpha7
+setting() {
+    [[ -f .wpilib/wpilib_preferences.json ]] || return 0
+    sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" .wpilib/wpilib_preferences.json
+}
+year="$(setting projectYear)"     # 2026, 2027_alpha7, 2027_beta1, 2027...
+season="${year:0:4}"              # 2026, 2027
+
+# Every installed WPILib folder, newest last. 2027+ is in ~/.local/share/wpilib, 2026 and older in ~/wpilib.
+# (sort -V puts ~ before everything else, which gives the right order: 2027~alpha7, 2027~beta1, 2027)
+wpilib_folders() {
+    local dir
+    for dir in "$HOME"/wpilib/*/ "${XDG_DATA_HOME:-$HOME/.local/share}"/wpilib/*/; do
+        dir="${dir%/}"
+        printf '%s\t%s\n' "$(basename "$dir" | tr _ '~')" "$dir"
+    done | sort -V | cut -f2
+}
+
+# The Java inside a WPILib folder: in jdk/, or in jdk/25/ from the first 2027 beta on
+jdk_in() {
+    local java found=""
+    for java in "$1"/jdk/bin/java "$1"/jdk/*/bin/java; do
+        if [[ -x $java ]]; then found="${java%/bin/java}"; fi
+    done
+    echo "$found"
+}
+
+# Best match first: the project's exact version, then the same season, then the newest one
+find_jdk() {
+    local dir name jdk exact="" same_season="" newest=""
+    while read -r dir; do
+        jdk="$(jdk_in "$dir")"
+        [[ -n $jdk ]] || continue
+        name="$(basename "$dir")"
+        newest="$jdk"
+        if [[ -n $season && $name == "$season"* ]]; then same_season="$jdk"; fi
+        if [[ $name == "$year" ]]; then exact="$jdk"; fi
+    done < <(wpilib_folders)
+
+    jdk="${exact:-${same_season:-$newest}}"
+    if [[ -n $season && -n $jdk && -z $same_season ]]; then
+        echo "!! This is a WPILib $season project, but WPILib $season isn't installed. Trying $jdk" >&2
+    fi
+    echo "$jdk"
+}
+
+# The simulator's gradle task. 2027 renamed it for Java projects
+sim_task() {
+    if [[ $(setting currentLanguage) == cpp ]]; then
+        echo simulateNative
+    elif [[ $season =~ ^20[0-9][0-9]$ ]] && (( season <= 2026 )); then
+        echo simulateJava
+    else
+        echo run
+    fi
+}
+
+case "${1:-}" in
+    "")         sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    -h|--help)  sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    --jdk)
+        jdk="$(find_jdk)"
+        [[ -n $jdk ]] || die "WPILib isn't installed yet. Install it with:  frc-install wpilib"
+        echo "$jdk"
+        exit 0 ;;
+esac
+
+[[ -f gradlew ]] || die "No ./gradlew here, cd into your robot project first."
+if [[ $1 == sim ]]; then
+    shift
+    set -- "$(sim_task)" "$@"
+fi
+
+jdk="$(find_jdk)"
+if [[ -n $jdk ]]; then export JAVA_HOME="$jdk"; fi
+# "sh gradlew" also works if the project came from Windows without the "executable" flag
+exec sh ./gradlew "$@"

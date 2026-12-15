@@ -23,7 +23,7 @@ Many Windows 11 laptops encrypt the disk by default ("Device encryption").
 ## 4. Make space
 - [ ] Disk Management (`diskmgmt.msc`) → right-click C: → **Shrink Volume**.
       Give Arch **at least 100 GB, 150 GB+ if you'll use the Windows VM and Android emulators**
-      (the VM disk alone can grow to 80 GB; WPILib is ~3 GB per season).
+      (the VM disk alone can grow to 80 GB, and every WPILib version takes several GB).
 - [ ] Leave the freed space **unallocated**. The Arch installer will use it.
 
 ## 5. BIOS / UEFI

@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
-# AdvantageScope (installed by the WPILib installer) won't start on Linux until
-# its chrome-sandbox helper is owned by root with mode 4755. Run this once after
-# each WPILib install:   frc-fix-advantagescope
+# Only needed if AdvantageScope (installed by WPILib) doesn't open. Its sandbox works with the
+# normal Arch kernel, but with linux-hardened (or on Ubuntu) its chrome-sandbox helper has to be
+# owned by root with mode 4755. Run it again after each WPILib update:   frc-fix-advantagescope
 set -euo pipefail
 shopt -s nullglob
 
 found=0
-for sandbox in "$HOME"/wpilib/*/advantagescope/chrome-sandbox; do
+# WPILib 2026 and older is in ~/wpilib, 2027 and newer in ~/.local/share/wpilib
+for sandbox in "$HOME"/wpilib/*/advantagescope/chrome-sandbox \
+               "${XDG_DATA_HOME:-$HOME/.local/share}"/wpilib/*/advantagescope/chrome-sandbox; do
+    found=1
+    # Already done? ~/wpilib can also have a link to the new folder, which is the same file again
+    if [[ "$(stat -c '%U %a' "$sandbox")" == "root 4755" ]]; then continue; fi
     sudo chown root:root "$sandbox"
     sudo chmod 4755 "$sandbox"
     echo "fixed: $sandbox"
-    found=1
 done
 
 if (( ! found )); then
-    echo "No AdvantageScope found in ~/wpilib yet. Run the WPILib installer first."
+    echo "No AdvantageScope found. Install WPILib first:  frc-install wpilib"
     exit 1
 fi
+echo "All done."

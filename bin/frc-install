@@ -14,7 +14,7 @@
 set -euo pipefail
 shopt -s nullglob
 
-SEASON=2027                                           # change this next year
+SEASON=2027                                           # change this next year biocore
 
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/frc-install"   # not /tmp: that's kept in RAM, and WPILib is almost 3 GB

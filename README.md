@@ -2,7 +2,7 @@
 
 My Arch Linux + Hyprland setup, built to code FRC robots with WPILib 2027 (and Android apps on the side).
 
-Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, rofi, waybar, mako, hyprlock, starship).
+Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi, waybar, mako, hyprlock, starship).
 
 ## What's in here
 
@@ -10,13 +10,14 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, rofi, waybar, m
 |---|---|
 | `config/hypr/` | Hyprland window manager (**Lua config**, Hyprland 0.57+), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper) |
 | `config/kitty/` | kitty terminal |
+| `config/fastfetch/` | The coloured system info a new kitty window shows |
 | `config/rofi/` | **Alt+Space** launcher (PowerToys Run replacement) |
 | `config/waybar/` | Top bar (workspaces, clock, Wi-Fi, battery...) |
 | `config/mako/` | Notification popups |
 | `config/yazi/` | yazi, a file manager inside the terminal |
 | `config/git/` | Git settings + **delta** for readable diffs |
 | `config/starship.toml` | The terminal prompt (shows git branch, Java/Gradle in robot projects) |
-| `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers |
+| `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers, and what a new kitty window runs |
 | `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
 | `bin/` | My scripts (linked into `~/.local/bin`) |
 | `wallpapers/` | Put a `wallpaper.jpg` here |
@@ -45,7 +46,7 @@ cd ~/dotFiles
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
 6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
-7. links the configs (below) and sets Firefox / Thunar as default apps, plus the VS Code keyring fix
+7. links the configs (below), sets Firefox / Thunar as default apps, applies the VS Code keyring fix and creates `~/XD` for your projects
 
 Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/` and `home/*` into `~`,
 so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
@@ -79,7 +80,7 @@ frc-install
 | `Ctrl + Super + ←/→` | Previous / next workspace | Virtual desktops |
 | `Super + 1..0` | Go to workspace N | Taskbar app N |
 | `Super + Shift + 1..0` | Move window to workspace N | |
-| `Super + Enter` / `Ctrl + Alt + T` | Terminal (kitty) | |
+| `Ctrl + Alt + G` / `Ctrl + Alt + T` / `Super + Enter` | Terminal (kitty), opens in `~/XD` | Git Bash (`Ctrl + Alt + G`) |
 | `Super + B` / `Super + C` | Firefox / VS Code | |
 | `Alt + =` | Calculator in rofi | |
 | `Super + arrows` | Move focus | |
@@ -92,6 +93,10 @@ frc-install
 | 3-finger swipe | Switch workspace | same |
 
 ## Terminal cheat sheet (zsh)
+
+Like Git Bash on Windows, a **new kitty window** goes to `~/XD` and runs `fastfetch` and `ls`. To run something else too,
+add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.jsonc`. Tabs (`Ctrl + Shift + T`) and splits
+(`Ctrl + Shift + Enter`) skip that and stay in the folder you're in.
 
 | Type | What it does |
 |---|---|

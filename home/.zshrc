@@ -90,7 +90,7 @@ frc-java() {
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"        # z <part of a folder name> jumps there
 (( $+commands[starship] )) && eval "$(starship init zsh)"      # the prompt (config: ~/.config/starship.toml)
 
-# ── Plugins from pacman (syntax highlighting must be last) ──────────
+# ── Plugins from pacman (syntax highlighting must be the last one) ──
 for plugin in \
     /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
     /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -99,3 +99,23 @@ do
 done
 unset plugin
 # Autosuggestions: grey text from your history, press → (Right) or End to accept
+
+# ── New kitty window: go to ~/XD, then show system info and files ───
+# Like .bashrc does in Git Bash on Windows. Add your own commands after `ls`.
+# Tabs, splits and VS Code's terminal skip this and stay in the folder they were opened in.
+if [[ $KITTY_WINDOW_ID == 1 && $PPID == $KITTY_PID ]]; then   # first shell of a new window
+    if [[ $PWD == $HOME ]]; then                              # not opened in a specific folder
+        for folder in ~/XD ~/xd; do
+            [[ -d $folder ]] && cd $folder && break
+        done
+        unset folder
+    fi
+    if (( $+commands[fastfetch] )); then                      # colours: ~/.config/fastfetch/config.jsonc
+        if (( COLUMNS >= 100 )); then
+            fastfetch
+        else
+            fastfetch --logo none                             # narrow window: the logo wouldn't fit
+        fi
+    fi
+    ls
+fi

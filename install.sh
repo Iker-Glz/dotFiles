@@ -360,6 +360,12 @@ setup_user() {
             fi
         fi
     fi
+
+    # Your projects folder: new kitty windows open in it (see the end of home/.zshrc)
+    if [[ ! -d "$HOME/XD" && ! -d "$HOME/xd" ]]; then
+        info "Creating ~/XD for your projects..."
+        run mkdir "$HOME/XD"
+    fi
 }
 
 # ══════════════════════════════════════════════════════════════════

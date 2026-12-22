@@ -24,6 +24,7 @@ hl.bind("CTRL + SHIFT + Escape", run(apps.terminal .. " -e btop"),    { descript
 
 -- ── Launch apps ─────────────────────────────────────────────────────
 hl.bind(mainMod .. " + Return",    run(apps.terminal),   { description = "Terminal" })
+hl.bind("CTRL + ALT + G",          run(apps.terminal),   { description = "Terminal (same as Git Bash on Windows)" })
 hl.bind("CTRL + ALT + T",          run(apps.terminal),   { description = "Terminal" })
 hl.bind(mainMod .. " + SHIFT + E", run(apps.terminalFM), { description = "yazi (terminal file manager)" })
 hl.bind(mainMod .. " + B",         run(apps.browser),    { description = "Browser" })

@@ -40,6 +40,7 @@ hl.window_rule({
     match = { title = "^(Picture-in-Picture)$" },
     float = true,
     pin   = true,
+    opaque = true,   -- not see-through: it's a video
 })
 
 -- Android Studio (and other JetBrains IDEs): stop tooltips / completion
@@ -55,4 +56,24 @@ hl.window_rule({
     name  = "android-emulator",
     match = { class = "^(Emulator)$" },
     float = true,
+    opaque = true,   -- not see-through, so your app shows its real colours
+})
+
+-- look.lua makes every window see-through. kitty is left out because it does it by itself
+-- (background_opacity in kitty.conf), and better: only the background, so the text stays sharp.
+-- Want another app to be solid? Copy this rule and change the class.
+hl.window_rule({
+    name   = "kitty-own-transparency",
+    match  = { class = "^(kitty)$" },
+    opaque = true,
+})
+
+-- The top bar, launcher, notifications and power menu aren't windows but "layers", and they set
+-- their own transparency. This blurs the wallpaper behind them, like behind the windows.
+hl.layer_rule({
+    name         = "blur-layers",
+    match        = { namespace = "^(waybar|rofi|notifications|logout_dialog)$" },
+    blur         = true,
+    xray         = true,   -- show the wallpaper, not the windows under them
+    ignore_alpha = 0.2,    -- don't blur the empty corners outside their rounded border
 })

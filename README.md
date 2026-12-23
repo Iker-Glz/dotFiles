@@ -20,7 +20,7 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers, and what a new kitty window runs |
 | `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
 | `bin/` | My scripts (linked into `~/.local/bin`) |
-| `wallpapers/` | Put a `wallpaper.jpg` here |
+| `wallpapers/` | `spiderman_wp.png` (desktop) and `black_wp.png` (lock screen) |
 | `docs/` | Dual-boot checklist, FRC/WPILib + Android on Linux, virtual machines |
 
 ### Hyprland config files (`config/hypr/`)
@@ -29,6 +29,21 @@ Hyprland 0.57 only reads **`hyprland.lua`** (the old `hyprland.conf` format is g
 It's split into small files: `programs.lua` (default apps), `monitors.lua`, `look.lua`,
 `input.lua`, `autostart.lua`, `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
 hyprlock, hypridle and hyprpaper still use their `.conf` files.
+
+### See-through windows and wallpapers
+
+You can see the wallpaper through every app. To change how much (1 = solid, lower = more wallpaper):
+
+| What | Where |
+|---|---|
+| All apps: VS Code, AdvantageScope, Firefox... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
+| kitty and what runs inside it (yazi, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
+| Top bar, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
+
+Fullscreen windows stay solid (except kitty). To keep an app solid too, give it a rule with `opaque = true` in `config/hypr/rules.lua`.
+
+**To change a wallpaper**, put the image in `wallpapers/`, run `./install.sh` and write its name in
+`config/hypr/hyprpaper.conf` (desktop, shows the next time you log in) or `config/hypr/hyprlock.conf` (lock screen).
 
 ## Install (on Arch)
 
@@ -46,10 +61,10 @@ cd ~/dotFiles
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
 6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
-7. links the configs (below), sets Firefox / Thunar as default apps, applies the VS Code keyring fix and creates `~/XD` for your projects
+7. links the configs and wallpapers (below), sets Firefox / Thunar as default apps, applies the VS Code keyring fix, makes btop see-through and creates `~/XD` for your projects
 
-Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/` and `home/*` into `~`,
-so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
+Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/`, `home/*` into `~` and
+`wallpapers/*` into `~/Pictures/Wallpapers/`, so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
 Anything already there is moved to `backup/` (git-ignored), never deleted. Running it again is safe.
 
 **Reboot after the first install** (new groups and the shell change apply after a reboot).
@@ -119,7 +134,6 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 - [ ] Read `docs/dual-boot-checklist.md` **before** touching partitions. In archinstall: **manual partitioning**,
       a 1 GiB `/boot`, **btrfs**, **GRUB** with "Unified kernel images" and "removable location" **off**
 - [ ] Set monitor resolution / refresh rate in `config/hypr/monitors.lua` (`hyprctl monitors`)
-- [ ] Add `wallpapers/wallpaper.jpg`
 - [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
 - [ ] Get WPILib, the Driver Station and Choreo: `frc-install`

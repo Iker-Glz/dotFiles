@@ -1,6 +1,7 @@
 # mako — notification popups
 font=JetBrainsMono Nerd Font 11
-background-color=#1e1e2ef0
+# The last two digits are the opacity: ff = solid, lower = more see-through
+background-color=#1e1e2ecc
 text-color=#cdd6f4
 border-color=#89b4fa
 border-size=2

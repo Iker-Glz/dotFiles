@@ -1,0 +1,43 @@
+// fastfetch — the system info a new kitty window shows. Try your changes with:  fastfetch
+// Docs: https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+//
+// Each line has its own Catppuccin Mocha colour: "keyColor" is the name on the left,
+// "outputColor" is the info. Delete a line to hide it, or move it to change the order.
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+    "logo": {
+        "color": { "1": "#89b4fa", "2": "#cba6f7" },    // blue -> mauve, like the window borders
+        "padding": { "left": 1, "right": 3 }
+    },
+    "display": {
+        "separator": " ",
+        "key": { "type": "both-2", "width": 15 }        // icon + name (the icons need a Nerd Font)
+    },
+    "modules": [
+        { "type": "title", "color": { "user": "#cba6f7", "at": "#6c7086", "host": "#89b4fa" } },
+        { "type": "separator", "outputColor": "#6c7086" },
+        { "type": "os",           "key": "OS",        "keyColor": "#f38ba8", "outputColor": "#f38ba8" },
+        { "type": "host",         "key": "Host",      "keyColor": "#eba0ac", "outputColor": "#eba0ac" },
+        { "type": "kernel",       "key": "Kernel",    "keyColor": "#fab387", "outputColor": "#fab387" },
+        { "type": "uptime",       "key": "Uptime",    "keyColor": "#f9e2af", "outputColor": "#f9e2af" },
+        { "type": "packages",     "key": "Packages",  "keyColor": "#a6e3a1", "outputColor": "#a6e3a1" },
+        { "type": "shell",        "key": "Shell",     "keyColor": "#94e2d5", "outputColor": "#94e2d5" },
+        { "type": "display",      "key": "Display",   "keyColor": "#89dceb", "outputColor": "#89dceb" },
+        { "type": "wm",           "key": "WM",        "keyColor": "#74c7ec", "outputColor": "#74c7ec" },
+        { "type": "terminal",     "key": "Terminal",  "keyColor": "#89b4fa", "outputColor": "#89b4fa" },
+        { "type": "cpu",          "key": "CPU",       "keyColor": "#b4befe", "outputColor": "#b4befe" },
+        { "type": "cpuusage",     "key": "CPU usage", "keyColor": "#cba6f7", "outputColor": "#cba6f7" },
+        { "type": "gpu",          "key": "GPU",       "keyColor": "#f5c2e7", "outputColor": "#f5c2e7" },
+        { "type": "memory",       "key": "Memory",    "keyColor": "#f2cdcd", "outputColor": "#f2cdcd" },
+        { "type": "swap",         "key": "Swap",      "keyColor": "#f38ba8", "outputColor": "#f38ba8" },
+        { "type": "disk",         "key": "Disk",      "keyColor": "#fab387", "outputColor": "#fab387" },
+        { "type": "battery",      "key": "Battery",   "keyColor": "#f9e2af", "outputColor": "#f9e2af" },
+        { "type": "poweradapter", "key": "Charger",   "keyColor": "#a6e3a1", "outputColor": "#a6e3a1" },
+        { "type": "localip",      "key": "Local IP",  "keyColor": "#94e2d5", "outputColor": "#94e2d5" },
+        { "type": "wifi",         "key": "Wi-Fi",     "keyColor": "#89dceb", "outputColor": "#89dceb" },
+        { "type": "locale",       "key": "Locale",    "keyColor": "#89b4fa", "outputColor": "#89b4fa" },
+        "break",
+        { "type": "colors", "symbol": "circle" },
+        "break"
+    ]
+}

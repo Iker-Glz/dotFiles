@@ -313,12 +313,11 @@ link_configs() {
         link "$item" "$HOME/$(basename "$item")"
     done
 
-    # Wallpaper: add wallpapers/wallpaper.jpg to the repo
-    if [[ -f "$DOTFILES/wallpapers/wallpaper.jpg" ]]; then
-        link "$DOTFILES/wallpapers/wallpaper.jpg" "$HOME/Pictures/Wallpapers/wallpaper.jpg"
-    else
-        warn "No wallpapers/wallpaper.jpg in the repo yet. Add one for hyprpaper/hyprlock."
-    fi
+    # hyprpaper.conf (desktop) and hyprlock.conf (lock screen) choose which one to show
+    info "Linking wallpapers into ~/Pictures/Wallpapers ..."
+    for item in "$DOTFILES"/wallpapers/*; do
+        link "$item" "$HOME/Pictures/Wallpapers/$(basename "$item")"
+    done
 
     # My scripts -> ~/.local/bin
     for item in "$DOTFILES"/bin/*; do
@@ -357,6 +356,21 @@ setup_user() {
                 sed -i '0,/{/s//{\n\t"password-store": "gnome-libsecret",/' "$argv"
             else
                 printf '{\n\t"password-store": "gnome-libsecret"\n}\n' > "$argv"
+            fi
+        fi
+    fi
+
+    # btop paints a solid background over kitty's see-through one, unless you tell it not to. It rewrites
+    # this file when it closes, so if it was a link, the repo would always have changes to commit
+    local btop="$HOME/.config/btop/btop.conf"
+    if ! grep -qis '^theme_background *= *false' "$btop"; then
+        info "btop: see-through background, like the rest of kitty..."
+        if (( ! DRY_RUN )); then
+            mkdir -p "$(dirname "$btop")"
+            if grep -qs '^theme_background' "$btop"; then
+                sed -i 's/^theme_background.*/theme_background = false/' "$btop"
+            else
+                echo 'theme_background = false' >> "$btop"
             fi
         fi
     fi

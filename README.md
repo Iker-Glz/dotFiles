@@ -17,6 +17,8 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `config/yazi/` | yazi, a file manager inside the terminal |
 | `config/git/` | Git settings + **delta** for readable diffs |
 | `config/starship.toml` | The terminal prompt (shows git branch, Java/Gradle in robot projects) |
+| `config/claude-desktop-flags.conf` | Options for the Claude app (makes it remember your sign-in) |
+| `config/electron-flags.conf` | Options for Obsidian (lets it use the keyring) |
 | `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers, and what a new kitty window runs |
 | `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
 | `bin/` | My scripts (linked into `~/.local/bin`) |
@@ -48,6 +50,7 @@ Fullscreen windows stay solid (except kitty). To keep an app solid too, give it 
 ## Install (on Arch)
 
 ```bash
+sudo pacman -S --needed git         # to download this repo
 git clone https://github.com/Iker-Glz/dotFiles.git ~/dotFiles
 cd ~/dotFiles
 ./install.sh --dry-run --packages   # preview, changes nothing
@@ -119,6 +122,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 | `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
 | `frc-vendordeps` | Add or update Phoenix 6, ChoreoLib and LimelightLib 2 in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
+| `claude` | Claude Code, working in the folder you're in. `Alt + V` pastes a screenshot into it (`Ctrl + V` pastes text) |
 | `y` | Browse files with yazi; when you quit, the terminal moves to that folder |
 | `z part-of-a-folder` | Jump to a folder you've visited before (zoxide) |
 | `Ctrl + R` | Fuzzy-search your command history (fzf) |
@@ -136,6 +140,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 - [ ] Set monitor resolution / refresh rate in `config/hypr/monitors.lua` (`hyprctl monitors`)
 - [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
+- [ ] Sign in to Claude twice: in the app (`Alt + Space` → Claude) and in kitty (type `claude`)
 - [ ] Get WPILib, the Driver Station and Choreo: `frc-install`
 - [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio) and `docs/virtual-machines.md`
 

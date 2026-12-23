@@ -58,6 +58,7 @@ thunar-archive-plugin
 gvfs
 file-roller
 firefox
+obsidian                # notes, saved as Markdown files in a normal folder
 btop
 fastfetch
 nwg-look                # GUI to set GTK theme / icons / cursor

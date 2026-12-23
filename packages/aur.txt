@@ -1,6 +1,8 @@
 # AUR packages (need an AUR helper like yay or paru).
 # Installed by: ./install.sh --packages
 visual-studio-code-bin     # official Microsoft build (extensions marketplace works)
+claude-desktop             # Claude app (Anthropic's own Linux build, repackaged for Arch)
+claude-code                # Claude in the terminal: type `claude` in kitty
 hyprshot                   # screenshots (Super+Shift+S)
 wlogout                    # power menu
 android-studio             # Android IDE (bundles its own JDK and SDK manager)

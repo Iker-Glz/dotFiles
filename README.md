@@ -15,6 +15,7 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `config/waybar/` | Top bar (workspaces, clock, Wi-Fi, battery...) |
 | `config/mako/` | Notification popups |
 | `config/yazi/` | yazi, a file manager inside the terminal |
+| `config/nvim/` | Neovim, a code editor inside the terminal (starter config: mouse, clipboard, `Ctrl+S` saves) |
 | `config/git/` | Git settings + **delta** for readable diffs |
 | `config/starship.toml` | The terminal prompt (shows git branch, Java/Gradle in robot projects) |
 | `config/claude-desktop-flags.conf` | Options for the Claude app (makes it remember your sign-in) |

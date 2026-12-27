@@ -102,6 +102,7 @@ bat
 eza
 zoxide
 lazygit
+neovim                  # terminal code editor (config in config/nvim)
 
 # ── Coding / FRC ──
 # WPILib ships its own JDK + VS Code, but a system JDK is handy for

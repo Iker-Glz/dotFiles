@@ -5,7 +5,7 @@
 typeset -U path
 path=(~/.local/bin $path)
 
-export EDITOR=nano          # terminal editor for git commit messages etc. (easy to use)
+export EDITOR=nvim          # terminal editor for git commit messages, yazi, sudoedit... (nano is still installed)
 export VISUAL=$EDITOR
 
 # ── History ─────────────────────────────────────────────────────────

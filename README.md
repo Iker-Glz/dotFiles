@@ -121,7 +121,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 |---|---|
 | `frc-install` | Install or update **WPILib, the FIRST Driver Station, Choreo and WPI Emulator** (`--check` only shows what's new) |
 | `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
-| `frc-vendordeps` | Add or update Phoenix 6, ChoreoLib and LimelightLib 2 in a robot project |
+| `frc-vendordeps` | Add or update Phoenix 6 and ChoreoLib in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
 | `claude` | Claude Code, working in the folder you're in. `Alt + V` pastes a screenshot into it (`Ctrl + V` pastes text) |
 | `y` | Browse files with yazi; when you quit, the terminal moves to that folder |

@@ -7,13 +7,13 @@ Phoenix Tuner X, which also runs in the Windows VM ([virtual-machines.md](virtua
 > **2027 is a big change.** Robots now use the **Systemcore** instead of the roboRIO, and WPILib 2027 only
 > works with Systemcore. For a robot that still has a roboRIO, keep using
 > [WPILib 2026](#wpilib-2026-for-robots-with-a-roborio): both can be installed at the same time.
-> The 2027 software is still in alpha (December 2026), so update often and expect some bugs.
+> The 2027 software is in beta (Beta 1 came out on December 19, 2026), so update often and expect some bugs.
 
 ## What runs where
 
 | Tool | On Arch? | Notes |
 |---|---|---|
-| **WPILib 2027**: VS Code, Java/C++, gradle, build, deploy, simulator, Glass, SysId | ✅ | Officially, WPILib only supports Ubuntu 26.04 and Debian on Linux. It should work on Arch too, and if something refuses to run there's [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) |
+| **WPILib 2027**: VS Code, Java/C++, gradle, build, deploy, simulator, Glass, SysId | ✅ | Officially, the only Linux WPILib supports is Ubuntu 26.04. It should work on Arch too, and if something refuses to run there's [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) |
 | **AdvantageScope**, **Elastic** | ✅ | Included in WPILib |
 | **WPI Emulator** | ⚠️ | Runs your robot project on a 3D field ([below](#wpi-emulator)). Its Linux version is barely tested by its authors |
 | **Choreo**, **PathPlanner** | ✅ | `frc-install choreo`, and PathPlanner from the AUR ([below](#pathplanner-and-choreo)) |
@@ -43,34 +43,41 @@ frc-install --check    # only show what's new and what you have
 | `frc-install ds` | FIRST Driver Station | `/opt/FirstDriverStation` (asks for your password) |
 | `frc-install choreo` | Choreo | `~/Applications/Choreo/` |
 | `frc-install emulator` | WPI Emulator | `~/Applications/WPIEmulator/` |
-| `frc-install wpilib` | WPILib with its own VS Code and Java, AdvantageScope, Elastic, Glass, SysId... | `~/.local/share/wpilib/<version>/` |
+| `frc-install wpilib` | WPILib with its own VS Code and Java, AdvantageScope, Elastic, Glass, SysId... | `~/.local/share/wpilib/2027/` |
 
 - WPILib is a **3 GB** download and needs **12 GB** free while it installs. If the download gets cut off,
   run the command again: it continues where it was.
 - Everything shows up in **Alt+Space** ("driver", "choreo", "emulator", "wpilib", "elastic"...).
 - **To update, run `frc-install` again.** The `update` command (pacman and the AUR) doesn't update these.
   Before getting a new WPILib, check that your libraries are ready for it ([next section](#versions-that-fit-together)).
-- **A specific version**: `frc-install wpilib=2027.0.0-alpha-8`. Works for `ds=`, `choreo=` and `emulator=` too.
+- **A specific version**: `frc-install wpilib=2027.1-1.0-beta`. Works for `ds=`, `choreo=` and `emulator=` too.
 - **By hand**, if `frc-install` can't do it: download WPILib's Linux `.tar.gz` from
   https://github.com/wpilibsuite/allwpilib/releases, unpack it, run `WPILibInstaller` and choose **Everything**
   ([official guide](https://docs.wpilib.org/en/latest/docs/zero-to-robot/step-2/wpilib-setup.html)).
-- **Old WPILib versions stay installed** next to the new one, several GB each. To delete one, remove its folder in
-  `~/.local/share/wpilib/`, its link in `~/wpilib/` and its shortcuts in `~/.local/share/applications/`
+- **One WPILib per season**: every 2027 version goes in the same folder, `2027`, so an update replaces the one you had.
+  Other seasons and the 2027 alphas (`2027_alpha7`) stay installed next to it, several GB each. To delete one, remove
+  its folder in `~/.local/share/wpilib/`, its link in `~/wpilib/` and its shortcuts in `~/.local/share/applications/`
   (they have the version in their name).
 
 ## Versions that fit together
 
-During the alphas and betas everything has to match. This is the set for **WPILib 2027 Alpha 8** (December 2026).
-`frc-install` and `frc-vendordeps` already get the right programs and libraries. The Systemcore and the firmware
-of your CTRE devices you update yourself:
+During the betas everything has to match. This is the set for **WPILib 2027 Beta 1**, `2027.1-1.0-beta` (checked on
+December 29, 2026). `frc-install` and `frc-vendordeps` already get the right programs and libraries. The Systemcore
+and the firmware of your CTRE devices you update yourself:
 
 | What | Version |
 |---|---|
-| The Systemcore's own software (OS image) | 14 or newer ([how to update it](#connecting-to-the-robot)) |
-| FIRST Driver Station | Alpha 7 or 8 |
-| Phoenix 6 | 26.70.0-alpha-2, with your CTRE devices on firmware **26.70.x** |
-| ChoreoLib and Choreo | both 2027.0.0-alpha-3 |
-| LimelightLib 2 | the one for "alpha 7 and newer" |
+| The Systemcore's own software (OS image) | **2027.1.x** ([how to update it](#connecting-to-the-robot)). With any other one, `frc-deploy` refuses to deploy |
+| FIRST Driver Station | 2027.1.0-beta |
+| Phoenix 6 | 27.0.0-beta-1, with your CTRE devices on firmware **27.0.x** |
+| LimelightLib 2 | Nothing to add: it's part of WPILib now |
+| ChoreoLib and PathPlannerLib | ❌ Not out for the beta yet |
+
+- **How to read `2027.1-1.0-beta`**: `2027.1` is the Systemcore image it needs, and `1.0` is the version of WPILib itself.
+  Libraries say `2027.1-1`, and work with every WPILib that starts like that.
+- **Libraries for the alphas don't work in the beta.** If you can't wait for ChoreoLib or PathPlannerLib, stay on Alpha 8:
+  `frc-install wpilib=2027.0.0-alpha-8 ds=2027.0.0-alpha-8`, with Systemcore image 14 to 18 and CTRE firmware 26.70.x
+  (CTRE doesn't support its alphas anymore).
 
 WPILib keeps an [official list](https://github.com/wpilibsuite/SystemcoreTesting#software-compatibility) of what works
 with what. Vendor libraries can come out days or weeks after a new WPILib, so look there before updating WPILib.
@@ -80,22 +87,27 @@ with what. Vendor libraries can come out days or weeks after a new WPILib, so lo
 Inside a robot project:
 
 ```bash
-frc-vendordeps            # add or update Phoenix 6, ChoreoLib and LimelightLib 2
+frc-vendordeps            # add or update Phoenix 6 and ChoreoLib (and LimelightLib 2 in alpha projects)
 frc-vendordeps phoenix    # only one of them: phoenix, choreo or limelight
 frc-build                 # once, with internet, so gradle downloads them
 ```
 
-It takes the newest version made for the WPILib version of that project. For all the others (REVLib,
-PathPlannerLib, AdvantageKit...) use WPILib's VS Code: `Ctrl+Shift+P` → **WPILib: Manage Vendor Libraries**.
+It takes the newest version made for the WPILib version of that project, and tells you if there isn't one yet.
+For all the others (REVLib, PathPlannerLib, AdvantageKit...) use WPILib's VS Code: `Ctrl+Shift+P` →
+**WPILib: Manage Vendor Libraries**.
 
 ## Bringing a 2026 project to 2027
 
+Projects from a 2027 alpha need this too.
+
 1. Open the project in **WPILib VS Code 2027**. It offers to import it: say **Yes**. You get a new copy made
-   for 2027, and the 2026 project stays as it was.
+   for 2027, and the old project stays as it was.
 2. In the new copy, run `frc-vendordeps` and add your other libraries again.
 3. Fix what's left by hand. The import already renames WPILib's own classes, but not the vendors' ones:
-   `LimelightHelpers` is now [LimelightLib 2](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md),
-   and swerve code made by Phoenix Tuner X has to be generated again with its Preview version.
+   `LimelightHelpers` is now the [`Limelight` class](#limelight) that comes with WPILib, and swerve code made by
+   Phoenix Tuner X has to be generated again with its Preview version.
+4. ⚠️ **Check your autonomous before running it.** Since the beta, the (0, 0) point is the center of the field and +X
+   points at the blue alliance, so old positions and paths send the robot somewhere else.
 
 ## Terminal shortcuts (from `~/.zshrc`)
 
@@ -112,9 +124,9 @@ and 2027 projects both work and you don't have to set up Java yourself.
 
 Extra options are passed along, e.g. `frc-deploy --offline`.
 
-**Simulator:** the project needs `includeDesktopSupport = true` in its `build.gradle`. The simulator window has
-its own small driver station. To use the real one, open it on the same computer, then in WPILib's VS Code press
-`Ctrl+Shift+P` → **WPILib: Simulate Robot Code** and tick **Use Real DriverStation**.
+**Simulator:** C++ projects (and Java ones from 2026) need `includeDesktopSupport = true` in their `build.gradle`.
+The simulator window has its own small driver station. To use the real one, open it on the same computer, then in
+WPILib's VS Code press `Ctrl+Shift+P` → **WPILib: Simulate Robot Code** and tick **Use Real DriverStation**.
 For C++, WPILib only supports GCC 14, which is older than Arch's: if it gives you errors, simulate inside
 [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) (`sudo apt install g++-14`).
 
@@ -149,8 +161,8 @@ works. Set your team number and it connects to the robot by itself.
 | `Left Ctrl` | Look for controllers again |
 | `Esc` + `I`, held for 1 second | Undo the emergency stop |
 
-- **Dashboard**: choose Elastic in its settings. If it can't find it after a WPILib update, open
-  http://localhost:6768/overrides.html (with the Driver Station open) and tell it the name of your new WPILib folder.
+- **Dashboard**: choose Elastic in its settings. It looks for it in WPILib's `2027` folder. If your WPILib is in another one
+  (an alpha), open http://localhost:6768/overrides.html (with the Driver Station open) and tell it the name of that folder.
 - **Logs**: open http://localhost:6768 and click the log viewer (it's a built-in AdvantageScope).
   The files are in `~/.local/share/FIRSTDriverStation/Logs/`.
 - **The window stays empty or never shows**: create `~/.local/share/FIRSTDriverStation/UIOverrides.txt` with the line
@@ -173,8 +185,9 @@ works. Set your team number and it connects to the robot by itself.
 - **Wi-Fi**: click the network icon in waybar, or run `nmtui`. A "no internet" warning is normal on robot networks.
 - **The Systemcore's web page** is http://robot.local: team number, cameras, extra packages.
 - **Updating the Systemcore**: download the `.llupdate` file from
-  https://github.com/LimelightVision/systemcore-os-public/releases (alpha and beta units have different files),
-  then upload it at the bottom of http://robot.local/configure.
+  https://github.com/LimelightVision/systemcore-os-public/releases, then upload it at the bottom of
+  http://robot.local/configure. Alpha units have their own file, and beta and production units use the "beta" one.
+  Skip the files with `usb` in their name (those are for a Systemcore that starts from a USB drive).
 - **`robot.local` isn't found?** `ping robot.local` tells you if it's only one program. If nothing finds it, see if
   avahi is running (`systemctl status avahi-daemon`), or use the number from the table.
 - Arch has **no firewall** turned on by default, so dashboards and deploys just work. If you ever add one,
@@ -197,13 +210,16 @@ works. Set your team number and it connects to the robot by itself.
 - **Limelight cameras** need the [2027 beta image](https://drive.google.com/drive/folders/1NwZB1yKtuCkDpp5WSTrInyImtRlClsnv).
 - **Limelight Hardware Manager** has a [Linux version](https://downloads.limelightvision.io/software/LimelightHardwareManager-x86_64_2_0_13.AppImage.zip):
   unzip it and make the `.AppImage` executable (`chmod +x`). `fuse2`, which AppImages need, is already installed.
-- The code uses LimelightLib 2 ([how to use it](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md)).
+- The code uses LimelightLib 2, which is part of WPILib since the beta. In Java:
+  `import org.wpilib.drivers.vision.limelight.Limelight;`
+  ([how to use it](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md), skip the part about the vendordep).
 
 ## PathPlanner and Choreo
 
 - **PathPlanner**: `yay -S pathplanner-bin`. From then on, `update` keeps it up to date.
 - **Choreo**: `frc-install choreo`. Use the Choreo and ChoreoLib of the same year: the 2027 Choreo writes
-  its Java code for WPILib 2027. For a 2026 project: `frc-install choreo=2026.0.3` (it replaces the 2027 one).
+  its Java code for WPILib 2027. The newest one is still for the alphas, and ChoreoLib doesn't work with the beta yet
+  ([versions](#versions-that-fit-together)). For a 2026 project: `frc-install choreo=2026.0.3` (it replaces the 2027 one).
 - **Choreo opens an empty window** (it can happen with NVIDIA): start it with
   `WEBKIT_DISABLE_DMABUF_RENDERER=1 ~/Applications/Choreo/choreo`. If that fixes it, put
   `env WEBKIT_DISABLE_DMABUF_RENDERER=1 ` at the start of the `Exec=` line in `~/.local/share/applications/choreo.desktop`

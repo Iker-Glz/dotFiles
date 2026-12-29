@@ -5,6 +5,8 @@
 #   frc-vendordeps             Phoenix 6 (CTRE), ChoreoLib and LimelightLib 2
 #   frc-vendordeps phoenix     only Phoenix 6. Also: choreo, limelight
 #
+# (LimelightLib 2 is only for 2027 alpha projects: since the first beta it's part of WPILib)
+#
 # For any other library (REV, PathPlanner...) use WPILib's VS Code:
 # Ctrl+Shift+P -> "WPILib: Manage Vendor Libraries"
 set -euo pipefail
@@ -21,7 +23,7 @@ die()  { printf '\e[1;31mxx\e[0m %s\n' "$*" >&2; exit 1; }
 for arg in "$@"; do
     case "$arg" in
         phoenix|choreo|limelight) ;;
-        -h|--help) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 0 ;;
         *)         die "Unknown library: $arg   (see: frc-vendordeps --help)" ;;
     esac
 done
@@ -29,8 +31,13 @@ if (( ! $# )); then set -- phoenix choreo limelight; fi
 
 prefs=.wpilib/wpilib_preferences.json
 [[ -f $prefs ]] || die "This isn't a robot project (no $prefs). cd into one first."
-year="$(jq -r '.projectYear // empty' "$prefs")"      # 2026, 2027_alpha7, 2027_beta1...
-[[ -n $year ]] || die "$prefs doesn't say which WPILib version the project uses."
+# 2027.1-1 since the first 2027 beta (projectVersion). Before that: 2026, 2027_alpha7... (projectYear)
+wpilib="$(jq -r '.projectVersion // .projectYear // empty' "$prefs")"
+[[ -n $wpilib ]] || die "$prefs doesn't say which WPILib version the project uses."
+
+# Only the start of the new versions matters here: a library for 2027.1-1 works with 2027.1-1.0-beta, 2027.1-1.4...
+compatible() { sed -E 's/^([0-9]+\.[0-9]+-[0-9]+)([.-].*)?$/\1/' <<<"$1"; }
+wpilib="$(compatible "$wpilib")"
 
 # Downloads a small file into $reply. Fails if the server says it doesn't exist. Without
 # internet nothing else here can work either, so then the whole script stops.
@@ -63,9 +70,11 @@ save() {   # save <name> <JSON>
         warn "$name: what I downloaded isn't a vendor library, skipping it."
         return 1
     fi
-    made_for="$(jq -r '.wpilibYear // .frcYear // empty' <<<"$json")"
-    if [[ -n $made_for && $made_for != "$year" ]]; then
-        warn "$name $version is for WPILib $made_for, but this project uses $year. Skipping it."
+    # Libraries for the betas and newer have a wpilibVersion, older ones a wpilibYear (or frcYear)
+    made_for="$(jq -r '.wpilibVersion // .wpilibYear // .frcYear // empty' <<<"$json")"
+    made_for="$(compatible "$made_for")"
+    if [[ -n $made_for && $made_for != "$wpilib" ]]; then
+        warn "$name $version is for WPILib $made_for, but this project uses $wpilib. Skipping it."
         return 1
     fi
 
@@ -96,8 +105,8 @@ save() {   # save <name> <JSON>
 
 from_marketplace() {   # from_marketplace <name> <uuid>
     local name="$1" uuid="$2" list newest path
-    if ! get "$MARKET/$year.json"; then
-        warn "$name: WPILib hasn't published its library list for $year yet."
+    if ! get "$MARKET/$wpilib.json"; then
+        warn "$name: WPILib hasn't published its library list for $wpilib yet."
         return 1
     fi
     list="$reply"
@@ -105,7 +114,7 @@ from_marketplace() {   # from_marketplace <name> <uuid>
     newest="$(jq -r --arg uuid "$uuid" '.[] | select(.uuid == $uuid) | .version' <<<"$list" |
         sed 's/-/~/' | sort -V | tail -n1 | sed 's/~/-/')"
     if [[ -z $newest ]]; then
-        warn "$name has no version for WPILib $year yet."
+        warn "$name has no version for WPILib $wpilib yet."
         return 1
     fi
     path="$(jq -r --arg uuid "$uuid" --arg version "$newest" \
@@ -117,21 +126,26 @@ from_marketplace() {   # from_marketplace <name> <uuid>
     save "$name" "$reply"
 }
 
-# Limelight isn't in WPILib's list: it has one file per WPILib version, like LimelightLib-alpha7.json
+# Limelight isn't in WPILib's list: it has one file per 2027 alpha, like LimelightLib-alpha7.json
 from_limelight() {
-    if [[ ${year:0:4} =~ ^20[0-9][0-9]$ ]] && (( ${year:0:4} <= 2026 )); then
-        info "LimelightLib 2 is for 2027 and newer. A $year project uses LimelightHelpers.java instead."
+    if [[ ${wpilib:0:4} =~ ^20[0-9][0-9]$ ]] && (( ${wpilib:0:4} <= 2026 )); then
+        info "LimelightLib 2 is for 2027 and newer. A $wpilib project uses LimelightHelpers.java instead."
         return 0
     fi
-    if ! get "$LIMELIGHT/LimelightLib-${year#*_}.json"; then
-        warn "LimelightLib 2: no file for WPILib $year yet. The current links are in"
+    # There's also a LimelightLib-beta1.json, but it still has a wpilibYear and gradle refuses those now
+    if [[ $wpilib == *.*-* ]]; then
+        info "LimelightLib 2 is already part of WPILib $wpilib (org.wpilib.drivers.vision.limelight), nothing to add."
+        return 0
+    fi
+    if ! get "$LIMELIGHT/LimelightLib-${wpilib#*_}.json"; then
+        warn "LimelightLib 2: no file for WPILib $wpilib. The current links are in"
         warn "  https://github.com/wpilibsuite/SystemcoreTesting/blob/main/LimelightVision.md"
         return 1
     fi
     save "LimelightLib 2" "$reply"
 }
 
-info "This project uses WPILib $year"
+info "This project uses WPILib $wpilib"
 saved=0
 failed=0
 for lib in "$@"; do

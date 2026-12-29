@@ -11,16 +11,21 @@ shopt -s nullglob
 
 die() { echo "$*" >&2; exit 1; }
 
-# One value from the project's WPILib settings, for example projectYear -> 2027_alpha7
+# One value from the project's WPILib settings, for example projectVersion -> 2027.1-1
 setting() {
     [[ -f .wpilib/wpilib_preferences.json ]] || return 0
     sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" .wpilib/wpilib_preferences.json
 }
-year="$(setting projectYear)"     # 2026, 2027_alpha7, 2027_beta1, 2027...
+# The WPILib folder this project wants. Since the first 2027 beta that's only the year: projects have a
+# projectVersion (2027.1-1) and every WPILib 2027 goes in "2027". Before, they had a projectYear with
+# the exact name of the folder: 2026, 2027_alpha7...
+year="$(setting projectVersion)"
+year="${year%%.*}"
+if [[ -z $year ]]; then year="$(setting projectYear)"; fi
 season="${year:0:4}"              # 2026, 2027
 
 # Every installed WPILib folder, newest last. 2027+ is in ~/.local/share/wpilib, 2026 and older in ~/wpilib.
-# (sort -V puts ~ before everything else, which gives the right order: 2027~alpha7, 2027~beta1, 2027)
+# (sort -V puts ~ before everything else, which gives the right order: 2026, 2027~alpha7, 2027)
 wpilib_folders() {
     local dir
     for dir in "$HOME"/wpilib/*/ "${XDG_DATA_HOME:-$HOME/.local/share}"/wpilib/*/; do
@@ -38,7 +43,7 @@ jdk_in() {
     echo "$found"
 }
 
-# Best match first: the project's exact version, then the same season, then the newest one
+# Best match first: the project's own folder, then the same season, then the newest one
 find_jdk() {
     local dir name jdk exact="" same_season="" newest=""
     while read -r dir; do

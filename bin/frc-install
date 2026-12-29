@@ -10,7 +10,7 @@
 #  frc-install --check    -> show the newest and the installed versions, change nothing
 #
 #  It takes the newest release of the season, so to update just run it again.
-#  To choose a version yourself:  frc-install wpilib=2027.0.0-alpha-8
+#  To choose a version yourself:  frc-install wpilib=2027.1-1.0-beta
 # ──────────────────────────────────────────────────────────────────
 set -euo pipefail
 shopt -s nullglob
@@ -109,7 +109,7 @@ installed() {
         ds)       files=("$DS_DIR"/VERSION) ;;
         choreo)   files=("$CHOREO_DIR"/VERSION) ;;
         emulator) files=("$EMULATOR_DIR"/VERSION) ;;
-        wpilib)   files=("$DATA"/wpilib/*/.frc-install-version) ;;   # each WPILib version has its own folder
+        wpilib)   files=("$DATA"/wpilib/*/.frc-install-version) ;;   # one folder per season (and one per 2027 alpha)
     esac
     if (( ${#files[@]} )); then cat "${files[@]}" 2>/dev/null || true; fi
 }

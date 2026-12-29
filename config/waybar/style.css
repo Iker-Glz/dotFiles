@@ -2,10 +2,9 @@
 @define-color base    #1e1e2e;
 @define-color surface #313244;
 @define-color text    #cdd6f4;
-@define-color subtext #a6adc8;
+@define-color pink    #f5c2e7;
+@define-color purple  #cba6f7;
 @define-color blue    #89b4fa;
-@define-color mauve   #cba6f7;
-@define-color green   #a6e3a1;
 @define-color yellow  #f9e2af;
 @define-color red     #f38ba8;
 
@@ -23,27 +22,37 @@ window#waybar {
     border-radius: 12px;
 }
 
-#custom-launcher, #workspaces, #window, #clock, #tray, #network,
-#bluetooth, #pulseaudio, #backlight, #battery, #custom-power {
-    padding: 0 10px;
+/* Everything on the left is pink, the middle purple and the right blue */
+.modules-left   { color: @pink; }
+.modules-center { color: @purple; }
+.modules-right  { color: @blue; }
+
+#custom-home, #window, #custom-kitty, #custom-wpilib, #custom-firefox, #mpris,
+#clock, #network, #pulseaudio, #temperature, #battery, #custom-power {
+    padding: 0 9px;
     margin: 4px 0;
     border-radius: 8px;
 }
 
-#custom-launcher { color: @blue; font-size: 16px; padding-left: 14px; }
-
-#workspaces button {
-    color: @subtext;
-    padding: 0 6px;
-    border-radius: 6px;
+/* The ones you can click light up under the mouse */
+#custom-home:hover, #custom-kitty:hover, #custom-wpilib:hover, #custom-firefox:hover, #mpris:hover,
+#network:hover, #pulseaudio:hover, #custom-power:hover {
+    background: @surface;
 }
-#workspaces button.active { color: @base; background: @blue; }
-#workspaces button:hover  { background: @surface; }
 
-#clock      { color: @mauve; font-weight: bold; }
-#network    { color: @blue; }
-#pulseaudio { color: @yellow; }
-#battery    { color: @green; }
-#battery.warning  { color: @yellow; }
-#battery.critical { color: @red; }
-#custom-power { color: @red; padding-right: 14px; }
+#custom-home, #custom-firefox, #custom-power { font-size: 16px; }
+#custom-home  { margin-left: 5px; }
+#custom-power { margin-right: 5px; }
+#custom-kitty, #custom-wpilib, #clock { font-weight: bold; }
+
+/* What's playing: small text, then the three buttons close together */
+#mpris.song { font-size: 11px; padding-right: 4px; }
+#mpris.previous, #mpris.play, #mpris.next { font-size: 16px; padding: 0 5px; }
+
+/* Warnings: low battery, hot processor */
+#battery.warning:not(.charging)  { color: @yellow; }
+#battery.critical:not(.charging) { color: @red; }
+#temperature.critical { color: @red; }
+
+tooltip { background: @base; border: 1px solid @surface; border-radius: 8px; }
+tooltip label { color: @text; }

@@ -12,6 +12,7 @@
 --   look.lua      -> colours, gaps, blur, animations
 --   input.lua     -> keyboard layout, touchpad, gestures
 --   autostart.lua -> programs started at login
+--   desktop.lua   -> the home button in the top bar (hides every window)
 --   keybinds.lua  -> every shortcut (Windows-like where possible)
 --   rules.lua     -> per-app rules (floating dialogs, Android Studio fixes...)
 --
@@ -31,5 +32,6 @@ require("monitors")
 require("look")
 require("input")
 require("autostart")
+require("desktop")
 require("keybinds")
 require("rules")

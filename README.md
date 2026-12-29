@@ -12,7 +12,7 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `config/kitty/` | kitty terminal |
 | `config/fastfetch/` | The coloured system info a new kitty window shows |
 | `config/rofi/` | **Alt+Space** launcher (PowerToys Run replacement) |
-| `config/waybar/` | Top bar (workspaces, clock, Wi-Fi, battery...) |
+| `config/waybar/` | [Top bar](#top-bar): home button, apps, music, clock, Wi-Fi, battery... |
 | `config/mako/` | Notification popups |
 | `config/yazi/` | yazi, a file manager inside the terminal |
 | `config/nvim/` | Neovim, a code editor inside the terminal (starter config: mouse, clipboard, `Ctrl+S` saves) |
@@ -30,8 +30,30 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 
 Hyprland 0.57 only reads **`hyprland.lua`** (the old `hyprland.conf` format is gone).
 It's split into small files: `programs.lua` (default apps), `monitors.lua`, `look.lua`,
-`input.lua`, `autostart.lua`, `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
+`input.lua`, `autostart.lua`, `desktop.lua` (the home button), `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
 hyprlock, hypridle and hyprpaper still use their `.conf` files.
+
+### Top bar
+
+| Left (pink) | What a click does |
+|---|---|
+| Home | Hides every window. Click it again and they come back as they were |
+| Name of the active window | |
+| `>_` / `</>` / Firefox | Opens kitty / WPILib's VS Code / Firefox |
+| Song and ⏮ ⏯ ⏭ | Controls what's playing. Hidden when there's nothing |
+
+| Right (blue) | What a click does |
+|---|---|
+| Wi-Fi | Menu: choose a network, look for more, turn Wi-Fi off, settings |
+| Volume | Opens the mixer (scroll on it to change the volume) |
+| Processor temperature, battery | |
+| Power | Menu: lock, sleep, log out, restart, shut down |
+
+The date and time are in the middle, in purple. The buttons are in `config/waybar/config.jsonc`, the colours in
+`config/waybar/style.css` and the two menus in `bin/bar-menu`.
+
+**Home doesn't really minimize**, because Hyprland can't: it takes you to an empty workspace. If you open something there,
+your other windows are still in theirs (`Super + 1..0`, or swipe with 3 fingers).
 
 ### See-through windows and wallpapers
 
@@ -41,7 +63,7 @@ You can see the wallpaper through every app. To change how much (1 = solid, lowe
 |---|---|
 | All apps: VS Code, AdvantageScope, Firefox... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
 | kitty and what runs inside it (yazi, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
-| Top bar, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
+| Top bar and its menus, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
 
 Fullscreen windows stay solid (except kitty). To keep an app solid too, give it a rule with `opaque = true` in `config/hypr/rules.lua`.
 
@@ -121,6 +143,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 |---|---|
 | `frc-install` | Install or update **WPILib, the FIRST Driver Station, Choreo and WPI Emulator** (`--check` only shows what's new) |
 | `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
+| `frc-code` | Open WPILib's VS Code (`frc-code .` opens the project you're in) |
 | `frc-vendordeps` | Add or update Phoenix 6 and ChoreoLib in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
 | `claude` | Claude Code, working in the folder you're in. `Alt + V` pastes a screenshot into it (`Ctrl + V` pastes text) |

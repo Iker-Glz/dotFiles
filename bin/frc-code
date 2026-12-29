@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Opens WPILib's VS Code. If you have more than one WPILib, the newest.
+# The </> button in the top bar uses this.
+#
+#   frc-code             open it
+#   frc-code <folder>    open it with that project, for example:  frc-code .
+set -euo pipefail
+shopt -s nullglob
+
+case "${1:-}" in -h|--help) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
+
+# Every installed WPILib folder, newest last (the same list as in frc-gradle)
+wpilib_folders() {
+    local dir
+    for dir in "$HOME"/wpilib/*/ "${XDG_DATA_HOME:-$HOME/.local/share}"/wpilib/*/; do
+        dir="${dir%/}"
+        printf '%s\t%s\n' "$(basename "$dir" | tr _ '~')" "$dir"
+    done | sort -V | cut -f2
+}
+
+newest=""
+while read -r dir; do
+    for launcher in "$dir"/wpilibcode/wpilibcode* "$dir"/frccode/frccode*; do    # frccode: 2026 and older
+        if [[ -x $launcher ]]; then newest="$launcher"; fi
+    done
+done < <(wpilib_folders)
+
+if [[ -z $newest ]]; then
+    echo "WPILib isn't installed yet. Install it with:  frc-install wpilib" >&2
+    # From the top bar nobody sees that line, so show it as a popup too
+    if [[ ! -t 2 ]]; then notify-send "WPILib isn't installed yet" "Open kitty and run: frc-install wpilib" || true; fi
+    exit 1
+fi
+exec "$newest" "$@"

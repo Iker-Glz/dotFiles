@@ -68,11 +68,11 @@ hl.window_rule({
     opaque = true,
 })
 
--- The top bar, launcher, notifications and power menu aren't windows but "layers", and they set
+-- The top bar and its menus, the launcher and notifications aren't windows but "layers", and they set
 -- their own transparency. This blurs the wallpaper behind them, like behind the windows.
 hl.layer_rule({
     name         = "blur-layers",
-    match        = { namespace = "^(waybar|rofi|notifications|logout_dialog)$" },
+    match        = { namespace = "^(waybar|rofi|notifications)$" },
     blur         = true,
     xray         = true,   -- show the wallpaper, not the windows under them
     ignore_alpha = 0.2,    -- don't blur the empty corners outside their rounded border

@@ -16,7 +16,7 @@ pipewire-alsa
 wireplumber
 pavucontrol
 brightnessctl
-playerctl
+playerctl               # song name and buttons in the top bar, media keys
 power-profiles-daemon
 ntfs-3g                 # read/write your Windows partition
 os-prober               # lets GRUB find Windows for the boot menu
@@ -43,6 +43,7 @@ qt5-wayland
 qt6-wayland
 waybar
 mako
+libnotify               # lets scripts show notifications (notify-send)
 rofi                    # rofi >= 2.0 supports Wayland natively
 rofi-calc
 rofi-emoji

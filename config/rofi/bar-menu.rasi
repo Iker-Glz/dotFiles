@@ -1,0 +1,15 @@
+/* The Wi-Fi and power menus of the top bar (bin/bar-menu): the launcher's colours, but small
+ * and in the top right corner, under the bar */
+@import "catppuccin.rasi"
+
+window {
+    location: north east;
+    anchor:   north east;
+    x-offset: -8px;      /* lined up with the end of the bar */
+    y-offset: 6px;
+    width:    340px;
+}
+
+mainbox  { children: [ inputbar, listview ]; }
+listview { lines: 12; }
+element  { children: [ element-text ]; }      /* the icons are part of the text */

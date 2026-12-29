@@ -1,4 +1,12 @@
 // waybar — the top bar. Docs: https://github.com/Alexays/Waybar/wiki
+//
+//   left (pink):      home, window name, kitty, WPILib's VS Code, Firefox, what's playing
+//   middle (purple):  date and time
+//   right (blue):     Wi-Fi, volume, processor temperature, battery, power
+//
+// The colours are in style.css. After editing, restart the bar with:  pkill -SIGUSR2 waybar
+//
+// Waybar closes the programs it opened when it restarts. "setsid -f" in front of one keeps it open.
 {
     "layer": "top",
     "position": "top",
@@ -6,77 +14,125 @@
     "margin-top": 6,
     "margin-left": 8,
     "margin-right": 8,
-    "spacing": 6,
+    "spacing": 2,
 
-    "modules-left":   ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+    "modules-left": [
+        "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/firefox",
+        "mpris#song", "mpris#previous", "mpris#play", "mpris#next"
+    ],
     "modules-center": ["clock"],
-    "modules-right":  ["tray", "network", "bluetooth", "pulseaudio", "backlight", "battery", "custom/power"],
+    "modules-right": ["network", "pulseaudio", "temperature", "battery", "custom/power"],
 
-    "custom/launcher": {
-        "format": "",
-        "on-click": "rofi -show drun",
-        "tooltip-format": "Search apps (Alt+Space)"
-    },
-
-    "hyprland/workspaces": {
-        "format": "{id}",
-        // Hyprland 0.57+ takes Lua in hyprctl dispatch
-        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    // ── Left ────────────────────────────────────────────────────────
+    // Hides every window, click again to bring them back (see config/hypr/desktop.lua)
+    "custom/home": {
+        "format": "󰋜",
+        "tooltip-format": "Show the desktop (click again to go back)",
+        "on-click": "hyprctl eval 'show_desktop()'"
     },
 
     "hyprland/window": {
-        "max-length": 50,
+        "max-length": 25,
         "separate-outputs": true
     },
 
+    // "&lt;" and "&gt;" are < and >
+    "custom/kitty": {
+        "format": "&gt;_",
+        "tooltip-format": "kitty",
+        "on-click": "setsid -f kitty"
+    },
+
+    "custom/wpilib": {
+        "format": "&lt;/&gt;",
+        "tooltip-format": "WPILib VS Code",
+        "on-click": "setsid -f ~/.local/bin/frc-code"
+    },
+
+    "custom/firefox": {
+        "format": "",
+        "tooltip-format": "Firefox",
+        "on-click": "setsid -f firefox"
+    },
+
+    // What's playing (Spotify, a YouTube tab...). These four hide when there's nothing
+    "mpris#song": {
+        "format": "{dynamic}",
+        "dynamic-order": ["title", "artist"],
+        "dynamic-importance-order": ["title", "artist"],
+        "dynamic-separator": " · ",
+        "title-len": 30,
+        "dynamic-len": 30,
+        "tooltip-format": "{title}\n{artist}"
+    },
+    "mpris#previous": {
+        "format": "󰒮",
+        "tooltip-format": "Previous",
+        "on-click": "playerctl --player=playerctld previous"
+    },
+    // Clicking it plays or pauses: that's what this module does by itself
+    "mpris#play": {
+        "format": "{status_icon}",
+        "status-icons": { "default": "󰐊", "playing": "󰏤" },
+        "tooltip-format": "Play / pause"
+    },
+    "mpris#next": {
+        "format": "󰒭",
+        "tooltip-format": "Next",
+        "on-click": "playerctl --player=playerctld next"
+    },
+
+    // ── Middle ──────────────────────────────────────────────────────
     "clock": {
-        "format": "  {:%H:%M}",
-        "format-alt": "  {:%A %d %B %Y}",
+        "format": "{:%a %d %b %H:%M}",      // Fri 12 Nov 18:10
         "tooltip-format": "<tt><small>{calendar}</small></tt>"
     },
 
-    "tray": { "spacing": 8 },
-
+    // ── Right ───────────────────────────────────────────────────────
     // Shows when you're on the robot's Wi-Fi (e.g. "1234_RobotName")
     "network": {
-        "format-wifi": "  {essid}",
+        "format-wifi": "{icon}  {essid}",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
         "format-ethernet": "󰈀  {ipaddr}",
-        "format-disconnected": "󰖪  offline",
+        "format-disconnected": "󰤮  offline",
+        "format-disabled": "󰤮  off",
+        "max-length": 25,
         "tooltip-format": "{ifname}: {ipaddr}/{cidr} via {gwaddr}",
-        "on-click": "kitty -e nmtui"
+        "tooltip-format-disconnected": "Click to choose a network",
+        "tooltip-format-disabled": "Click to turn Wi-Fi on",
+        "on-click": "~/.local/bin/bar-menu wifi"
     },
 
-    "bluetooth": {
-        "format": "",
-        "format-connected": "  {num_connections}",
-        "format-disabled": "󰂲",
-        "on-click": "blueman-manager"
-    },
-
+    // Scroll on it to change the volume
     "pulseaudio": {
-        "format": "{icon}  {volume}%",
-        "format-muted": "  muted",
-        "format-icons": { "default": ["", "", ""] },
-        "on-click": "pavucontrol"
+        "format": "{icon} {volume}%",
+        "format-muted": "󰖁 muted",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "on-click": "setsid -f pavucontrol"
     },
 
-    "backlight": {
-        "format": "󰃠  {percent}%",
-        "on-scroll-up": "brightnessctl set 5%+",
-        "on-scroll-down": "brightnessctl set 5%-"
+    // Intel processors have their sensor in the first folder, AMD ones in the second
+    "temperature": {
+        "hwmon-path-abs": [
+            "/sys/devices/platform/coretemp.0/hwmon",
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon"
+        ],
+        "input-filename": "temp1_input",
+        "critical-threshold": 90,
+        "format": "󰔏 {temperatureC}°C",
+        "tooltip-format": "Processor temperature"
     },
 
     "battery": {
         "states": { "warning": 25, "critical": 10 },
-        "format": "{icon}  {capacity}%",
-        "format-charging": "󰂄  {capacity}%",
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
         "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
     },
 
     "custom/power": {
         "format": "⏻",
-        "tooltip-format": "Power menu",
-        "on-click": "wlogout -b 4"
+        "tooltip-format": "Power",
+        "on-click": "~/.local/bin/bar-menu power"
     }
 }

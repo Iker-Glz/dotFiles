@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# The menus that open from the top bar (config/waybar/config.jsonc)
+#
+#   bar-menu wifi     choose a network, turn Wi-Fi on or off
+#   bar-menu power    lock, sleep, log out, restart, shut down
+#
+# To close one: Esc, click somewhere else, or click the same button again.
+# Their colours and size are in config/rofi/bar-menu.rasi
+set -euo pipefail
+export LC_ALL=C.UTF-8          # so nmcli always answers in English, which this script expects
+
+# Shows a menu with the lines it gets, and prints the number of the one you choose (the first is 0)
+menu() {
+    rofi -dmenu -i -no-custom -format i -theme bar-menu \
+        -hover-select -me-select-entry '' -me-accept-entry MousePrimary "$@"      # one click is enough
+}
+
+# ══════════════════════════════════════════════════════════════════
+#  Wi-Fi
+# ══════════════════════════════════════════════════════════════════
+# One line per antenna: "*" if it's the one in use, signal, security and name, separated by ":"
+scan() {   # scan <no|auto|yes: look for new networks first>
+    nmcli -t -e no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan "$1" 2>/dev/null || true
+}
+
+wifi() {   # wifi [again]
+    local list line i row signal
+    local rows=() actions=() names=() securities=() connected=""
+    local bars=(󰤟 󰤢 󰤥 󰤨)
+    local -A seen=()
+
+    if [[ $(nmcli radio wifi) != enabled ]]; then
+        i="$(printf '%s\n' "󰤨  Turn Wi-Fi on" "󰒓  Wi-Fi settings" | menu -p "Wi-Fi")" || return 0
+        if [[ $i == 0 ]]; then nmcli radio wifi on; else settings; fi
+        return 0
+    fi
+
+    # The list it already has opens at once. A new search takes a few seconds, so that's only
+    # when you ask for it, or when there's (almost) nothing to show
+    list="$(scan no)"
+    if [[ ${1:-} == again || $(grep -c . <<<"$list") -lt 2 ]]; then
+        notify-send -t 3000 "Looking for Wi-Fi networks..." || true
+        if [[ ${1:-} == again ]]; then list="$(scan yes)"; else list="$(scan auto)"; fi
+    fi
+
+    add() { rows+=("$1"); actions+=("$2"); names+=("${3:-}"); securities+=("${4:-}"); }
+    add "󰑐  Look again" again
+    add "󰒓  Wi-Fi settings" settings
+    add "󰤮  Turn Wi-Fi off" off
+
+    connected="$(sed -n 's/^\*:[0-9]*:[^:]*://p' <<<"$list" | head -n1)"
+    while IFS= read -r line; do                                        # the strongest ones come first
+        [[ $line =~ ^.:([0-9]+):([^:]*):(.+)$ ]] || continue           # no name: a hidden network
+        [[ -z ${seen[${BASH_REMATCH[3]}]:-} ]] || continue             # big places have many antennas with the same name
+        seen[${BASH_REMATCH[3]}]=1
+        signal=$(( BASH_REMATCH[1] / 26 ))
+        row="${bars[signal]}  ${BASH_REMATCH[3]}"
+        if [[ ${BASH_REMATCH[3]} == "$connected" ]]; then
+            add "$row  󰄬" none
+        elif [[ -z ${BASH_REMATCH[2]} || ${BASH_REMATCH[2]} == OWE* ]]; then
+            add "$row" connect "${BASH_REMATCH[3]}"                    # open: no password
+        else
+            add "$row  󰌾" connect "${BASH_REMATCH[3]}" "${BASH_REMATCH[2]}"
+        fi
+    done <<<"$list"
+
+    i="$(printf '%s\n' "${rows[@]}" | menu -p "Wi-Fi")" || return 0
+    case "${actions[i]}" in
+        again)    wifi again ;;
+        settings) settings ;;
+        off)      nmcli radio wifi off ;;
+        connect)  connect "${names[i]}" "${securities[i]}" ;;
+    esac
+}
+
+# setsid: waybar closes what it opened when it restarts, and this keeps the window open
+settings() { setsid -f nm-connection-editor "$@"; }
+
+connect() {   # connect <network> <security, empty if it's open>
+    local ssid="$1" security="$2" saved=0 password="" options=() error
+    if grep -Fxq -- "$ssid" <<<"$(nmcli -t -e no -f NAME connection show)"; then saved=1; fi
+
+    if (( ! saved )) && [[ $security == *802.1X* ]]; then              # schools and companies
+        notify-send "$ssid needs a username too" "Add it in the window that just opened." || true
+        settings --create --type=802-11-wireless
+        return 0
+    fi
+    if (( ! saved )) && [[ -n $security ]]; then
+        password="$(rofi -dmenu -password -p "$ssid" -theme bar-menu -theme-str '
+            window  { width: 480px; }
+            mainbox { children: [ inputbar ]; }
+            entry   { placeholder: "Password"; }' </dev/null)" || return 0
+        [[ -n $password ]] || return 0
+        options=(password "$password")
+    fi
+
+    if ! error="$(nmcli device wifi connect "$ssid" "${options[@]}" 2>&1)"; then
+        # Forget it, so next time it asks for the password again
+        if (( ! saved )); then nmcli connection delete id "$ssid" &>/dev/null || true; fi
+        notify-send "Couldn't connect to $ssid" "$error" || true
+    fi
+}
+
+# ══════════════════════════════════════════════════════════════════
+#  Power
+# ══════════════════════════════════════════════════════════════════
+power() {
+    local i
+    i="$(printf '%s\n' "󰌾  Lock" "󰤄  Sleep" "󰍃  Log out" "󰜉  Restart" "⏻  Shut down" |
+        menu -theme-str 'window { width: 200px; } mainbox { children: [ listview ]; }')" || return 0
+    case "$i" in
+        0) loginctl lock-session ;;
+        1) systemctl suspend ;;
+        2) if command -v hyprshutdown &>/dev/null; then hyprshutdown; else hyprctl dispatch 'hl.dsp.exit()'; fi ;;   # same as Super+Shift+M
+        3) systemctl reboot ;;
+        4) systemctl poweroff ;;
+    esac
+}
+
+# ══════════════════════════════════════════════════════════════════
+case "${1:-}" in
+    wifi|power) if pkill -x rofi; then exit 0; fi       # it was open: the click closes it
+                "$1" ;;
+    *)          sed -n '2,8s/^# \{0,1\}//p' "$0"; [[ ${1:-} == -h || ${1:-} == --help ]] ;;
+esac

@@ -5,8 +5,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mako")                                    -- notifications
     hl.exec_cmd("hyprpaper")                               -- wallpaper
     hl.exec_cmd("hypridle")                                -- auto lock / sleep
-    hl.exec_cmd("nm-applet --indicator")                   -- Wi-Fi tray icon (needed at competitions!)
-    hl.exec_cmd("blueman-applet")                          -- Bluetooth tray icon
+    hl.exec_cmd("nm-applet --indicator")                   -- asks for Wi-Fi passwords, tells you when you connect
+    hl.exec_cmd("blueman-applet")                          -- Bluetooth pairing (to open it: Alt+Space, "Bluetooth")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")  -- password popups for admin apps
     -- Password keyring: VS Code, GitHub sign-in and browsers store logins here.
     -- The login screen (SDDM) unlocks it with your password; this makes sure it's running.

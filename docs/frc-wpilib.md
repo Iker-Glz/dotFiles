@@ -15,6 +15,7 @@ Phoenix Tuner X, which also runs in the Windows VM ([virtual-machines.md](virtua
 |---|---|---|
 | **WPILib 2027**: VS Code, Java/C++, gradle, build, deploy, simulator, Glass, SysId | ✅ | Officially, WPILib only supports Ubuntu 26.04 and Debian on Linux. It should work on Arch too, and if something refuses to run there's [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) |
 | **AdvantageScope**, **Elastic** | ✅ | Included in WPILib |
+| **WPI Emulator** | ⚠️ | Runs your robot project on a 3D field ([below](#wpi-emulator)). Its Linux version is barely tested by its authors |
 | **Choreo**, **PathPlanner** | ✅ | `frc-install choreo`, and PathPlanner from the AUR ([below](#pathplanner-and-choreo)) |
 | **FIRST Driver Station** (Systemcore) | ⚠️ | For practice and at home. It **can't connect to the competition field (FMS)** from Linux: use Windows at events |
 | **Limelight** | ✅ | Its settings are a web page ([below](#limelight)) |
@@ -33,7 +34,7 @@ Sources: [2027 software and what works with what](https://github.com/wpilibsuite
 releases pages and compares every file with its checksum before installing it:
 
 ```bash
-frc-install            # install or update everything: Driver Station, Choreo and WPILib
+frc-install            # install or update everything: Driver Station, Choreo, WPI Emulator and WPILib
 frc-install --check    # only show what's new and what you have
 ```
 
@@ -41,14 +42,15 @@ frc-install --check    # only show what's new and what you have
 |---|---|---|
 | `frc-install ds` | FIRST Driver Station | `/opt/FirstDriverStation` (asks for your password) |
 | `frc-install choreo` | Choreo | `~/Applications/Choreo/` |
+| `frc-install emulator` | WPI Emulator | `~/Applications/WPIEmulator/` |
 | `frc-install wpilib` | WPILib with its own VS Code and Java, AdvantageScope, Elastic, Glass, SysId... | `~/.local/share/wpilib/<version>/` |
 
 - WPILib is a **3 GB** download and needs **12 GB** free while it installs. If the download gets cut off,
   run the command again: it continues where it was.
-- Everything shows up in **Alt+Space** ("driver", "choreo", "wpilib", "elastic"...).
+- Everything shows up in **Alt+Space** ("driver", "choreo", "emulator", "wpilib", "elastic"...).
 - **To update, run `frc-install` again.** The `update` command (pacman and the AUR) doesn't update these.
   Before getting a new WPILib, check that your libraries are ready for it ([next section](#versions-that-fit-together)).
-- **A specific version**: `frc-install wpilib=2027.0.0-alpha-8`. Works for `ds=` and `choreo=` too.
+- **A specific version**: `frc-install wpilib=2027.0.0-alpha-8`. Works for `ds=`, `choreo=` and `emulator=` too.
 - **By hand**, if `frc-install` can't do it: download WPILib's Linux `.tar.gz` from
   https://github.com/wpilibsuite/allwpilib/releases, unpack it, run `WPILibInstaller` and choose **Everything**
   ([official guide](https://docs.wpilib.org/en/latest/docs/zero-to-robot/step-2/wpilib-setup.html)).
@@ -115,6 +117,21 @@ its own small driver station. To use the real one, open it on the same computer,
 `Ctrl+Shift+P` → **WPILib: Simulate Robot Code** and tick **Use Real DriverStation**.
 For C++, WPILib only supports GCC 14, which is older than Arch's: if it gives you errors, simulate inside
 [Ubuntu in a box](#if-a-wpilib-tool-wont-run-ubuntu-in-a-box) (`sudo apt install g++-14`).
+
+## WPI Emulator
+
+[Overture 7421's simulator](https://github.com/Overture-7421/wpi-emulator): it runs your robot project, without changing its
+code, on a 3D field with physics, simulated motors, sensors and cameras. Open it from Alt+Space ("emulator"), then
+**File → Open project** and choose your project's folder ([user guide](https://github.com/Overture-7421/wpi-emulator/blob/main/docs/USER_GUIDE.md)).
+
+- **Projects**: 2026 ones, and 2027 as a preview. Version 0.0.25 is made for WPILib `2027.1-1.0-beta`; with another 2027
+  version it warns you and tries anyway.
+- **Driving**: use the driver station inside the emulator, not the FIRST Driver Station.
+- **Updating**: run `frc-install emulator`, not the app's own **Update** button. The button leaves the new version next to
+  the old one, and Alt+Space keeps opening the old one. (`frc-install emulator` also cleans that up.)
+- It saves your robot's model in the project, in `.wpiemu/robot.json`. Commit it to share it with your team.
+- **It doesn't open**: start it from a terminal to see why: `~/Applications/WPIEmulator/wpi-emulator.AppImage`.
+  If it complains about FUSE, put `APPIMAGE_EXTRACT_AND_RUN=1 ` in front of that.
 
 ## FIRST Driver Station
 

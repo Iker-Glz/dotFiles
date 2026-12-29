@@ -396,5 +396,5 @@ if (( INSTALL_PKGS )); then
 fi
 info "Then pick 'Hyprland' at the login screen. Check the config with:  hyprctl configerrors"
 if (( INSTALL_PKGS )); then
-    info "Last step, in a terminal: get WPILib, the FIRST Driver Station and Choreo with:  frc-install"
+    info "Last step, in a terminal: get WPILib, the FIRST Driver Station, Choreo and WPI Emulator with:  frc-install"
 fi

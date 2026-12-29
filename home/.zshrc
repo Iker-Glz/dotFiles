@@ -72,7 +72,7 @@ y() {
 #   frc-sim      run the simulator
 #   frc-java     point JAVA_HOME at WPILib's JDK for this terminal
 # Installing and updating things:
-#   frc-install      WPILib, FIRST Driver Station and Choreo
+#   frc-install      WPILib, FIRST Driver Station, Choreo and WPI Emulator
 #   frc-vendordeps   Phoenix 6, ChoreoLib and LimelightLib in the project you're in
 
 frc-build()  { frc-gradle build "$@" }

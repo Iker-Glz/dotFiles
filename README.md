@@ -73,7 +73,7 @@ Anything already there is moved to `backup/` (git-ignored), never deleted. Runni
 
 **Reboot after the first install** (new groups and the shell change apply after a reboot).
 
-Then get the robot software (WPILib, FIRST Driver Station and Choreo), which isn't in the package lists:
+Then get the robot software (WPILib, FIRST Driver Station, Choreo and WPI Emulator), which isn't in the package lists:
 
 ```bash
 frc-install
@@ -119,7 +119,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 
 | Type | What it does |
 |---|---|
-| `frc-install` | Install or update **WPILib, the FIRST Driver Station and Choreo** (`--check` only shows what's new) |
+| `frc-install` | Install or update **WPILib, the FIRST Driver Station, Choreo and WPI Emulator** (`--check` only shows what's new) |
 | `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
 | `frc-vendordeps` | Add or update Phoenix 6, ChoreoLib and LimelightLib 2 in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
@@ -142,7 +142,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 - [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
 - [ ] Sign in to Claude twice: in the app (`Alt + Space` → Claude) and in kitty (type `claude`)
-- [ ] Get WPILib, the Driver Station and Choreo: `frc-install`
+- [ ] Get WPILib, the Driver Station, Choreo and WPI Emulator: `frc-install`
 - [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio) and `docs/virtual-machines.md`
 
 ## Inspiration

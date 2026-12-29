@@ -27,7 +27,7 @@ reflector
 pciutils                # lspci (install.sh uses it to detect your GPU)
 xdg-utils               # default apps (browser, file manager)
 nano                    # simple terminal text editor
-fuse2                   # lets AppImage apps run (some FRC tools ship as AppImages)
+fuse2                   # lets AppImage apps run (WPI Emulator and other FRC tools)
 
 # ── Hyprland desktop ──
 hyprland

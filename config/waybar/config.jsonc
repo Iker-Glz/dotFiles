@@ -2,7 +2,7 @@
 //
 //   left (pink):      home, window name, kitty, VS Code, Firefox, the other open apps, what's playing
 //   middle (purple):  date and time
-//   right (blue):     Wi-Fi, volume, processor temperature, battery, power
+//   right (blue):     Wi-Fi, volume, processor / RAM / graphics use, processor temperature, battery, power
 //
 // The colours are in style.css. After editing, restart the bar with:  pkill -SIGUSR2 waybar
 //
@@ -21,7 +21,9 @@
         "mpris#song", "mpris#previous", "mpris#play", "mpris#next"
     ],
     "modules-center": ["clock"],
-    "modules-right": ["network", "pulseaudio", "temperature", "battery", "custom/power"],
+    "modules-right": [
+        "network", "pulseaudio", "cpu", "memory", "custom/gpu", "temperature", "battery", "custom/power"
+    ],
 
     // ── Left ────────────────────────────────────────────────────────
     // Hides every window, click again to bring them back (see config/hypr/desktop.lua)
@@ -152,6 +154,27 @@
         "format-muted": "󰖁 muted",
         "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
         "on-click": "setsid -f pavucontrol"
+    },
+
+    // The mini task manager. A click opens btop, like Ctrl+Shift+Esc.
+    // The symbols are the drawings in icons/, and style.css puts them. ":2" keeps the space of two digits,
+    // so the bar doesn't move when it goes from 9% to 10%
+    "cpu": {
+        "interval": 3,
+        "format": "{usage:2}%",      // under the mouse: each core
+        "on-click": "setsid -f kitty -e btop"
+    },
+    "memory": {
+        "interval": 3,
+        "format": "{percentage:2}%",
+        "tooltip-format": "RAM: {used:.1f} of {total:.1f} GiB",
+        "on-click": "setsid -f kitty -e btop"
+    },
+    "custom/gpu": {
+        "exec": "~/.local/bin/bar-gpu",
+        "format": "{text}%",
+        "tooltip-format": "Graphics",
+        "on-click": "setsid -f kitty -e btop"
     },
 
     // Intel processors have their sensor in the first folder, AMD ones in the second

@@ -28,7 +28,7 @@ window#waybar {
 .modules-right  { color: @blue; }
 
 #custom-home, #window, #custom-kitty, #custom-wpilib, #custom-firefox, #mpris,
-#clock, #network, #pulseaudio, #temperature, #battery, #custom-power {
+#clock, #network, #pulseaudio, #cpu, #memory, #custom-gpu, #temperature, #battery, #custom-power {
     padding: 0 9px;
     margin: 4px 0;
     border-radius: 8px;
@@ -36,8 +36,8 @@ window#waybar {
 
 /* The ones you can click light up under the mouse */
 #custom-home:hover, #custom-kitty:hover, #custom-wpilib:hover, #custom-firefox:hover, #mpris:hover,
-#network:hover, #pulseaudio:hover, #custom-power:hover {
-    background: @surface;
+#network:hover, #pulseaudio:hover, #cpu:hover, #memory:hover, #custom-gpu:hover, #custom-power:hover {
+    background-color: @surface;      /* not "background", which would remove the drawings of the task manager */
 }
 
 #custom-home, #custom-power { font-size: 16px; }
@@ -75,6 +75,17 @@ window#waybar {
 /* What's playing: small text, then the three buttons close together */
 #mpris.song { font-size: 11px; padding-right: 4px; }
 #mpris.previous, #mpris.play, #mpris.next { font-size: 16px; padding: 0 5px; }
+
+/* The mini task manager: each drawing goes in the empty space on the left of its number.
+   They don't follow @blue: to change their colour, change it in the files too */
+#cpu, #memory, #custom-gpu {
+    background-repeat: no-repeat;
+    background-position: 7px center;
+    padding-right: 7px;
+}
+#cpu        { background-image: url("icons/cpu.svg"); background-size: 16px 16px; padding-left: 28px; }
+#memory     { background-image: url("icons/ram.svg"); background-size: 22px 16px; padding-left: 34px; }
+#custom-gpu { background-image: url("icons/gpu.svg"); background-size: 24px 16px; padding-left: 36px; }
 
 /* Warnings: low battery, hot processor */
 #battery.warning:not(.charging)  { color: @yellow; }

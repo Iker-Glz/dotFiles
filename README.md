@@ -47,6 +47,7 @@ hyprlock, hypridle and hyprpaper still use their `.conf` files.
 |---|---|
 | Wi-Fi | Menu: choose a network, look for more, turn Wi-Fi off, settings |
 | Volume | Opens the mixer (scroll on it to change the volume) |
+| Use of the processor (chip), RAM (stick) and graphics (card with two fans) | Opens btop, the task manager |
 | Processor temperature, battery | |
 | Power | Menu: lock, sleep, log out, restart, shut down |
 
@@ -56,7 +57,11 @@ same app. If neither is open, a click opens WPILib's. The middle button always o
 An app without its own symbol shows an empty window. To give it one, add it to the list in `wlr/taskbar`, in `config/waybar/config.jsonc`.
 
 The date and time are in the middle, in purple. The buttons are in `config/waybar/config.jsonc`, the colours in
-`config/waybar/style.css`, the two menus in `bin/bar-menu` and what the three fixed apps do in `bin/bar-app`.
+`config/waybar/style.css`, the drawings of the chip, RAM and graphics card
+in `config/waybar/icons/`, the two menus in `bin/bar-menu`, the graphics use in `bin/bar-gpu` and what the three fixed apps do in `bin/bar-app`.
+
+The graphics number is how much of the time they were awake, because Intel only gives the exact use to root. It can read a bit
+higher than the real one. With an NVIDIA card it doesn't show.
 
 **Home doesn't really minimize**, because Hyprland can't: it takes you to an empty workspace. If you open something there,
 your other windows are still in theirs (`Super + 1..0`, or swipe with 3 fingers).

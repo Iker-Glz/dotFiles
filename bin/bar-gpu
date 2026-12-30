@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+# How busy the graphics are (in %), for the top bar (config/waybar/config.jsonc). It writes a new line every 3 seconds
+#
+#   Intel   doesn't say it without root, so this is the part of the time it wasn't asleep.
+#           It can read a bit higher than the real use
+#   AMD     says it directly
+#   NVIDIA  isn't supported: with no Intel or AMD card this writes nothing, and the bar hides the module
+import sys
+import time
+from pathlib import Path
+
+SECONDS = 3
+CARDS = Path(sys.argv[1] if len(sys.argv) > 1 else "/sys/class/drm")      # another folder is only for testing
+
+# Milliseconds asleep since it started. There's one counter for 3D and, in new processors, another for video
+asleep = [
+    *CARDS.glob("card*/gt/gt*/rc6_residency_ms"),                      # i915, the usual Intel driver
+    *CARDS.glob("card*/device/tile*/gt*/gtidle/idle_residency_ms"),    # xe, the new one
+]
+busy = list(CARDS.glob("card*/device/gpu_busy_percent"))               # AMD
+
+
+def read(files):
+    values = {}
+    for file in files:
+        try:
+            values[file] = int(file.read_text())
+        except (OSError, ValueError):
+            pass      # it can fail for a moment, like when the laptop wakes up
+    return values
+
+
+if not asleep and not busy:
+    sys.exit()
+
+before, then = read(asleep), time.monotonic()
+while True:
+    time.sleep(SECONDS)
+    after, now = read(asleep), time.monotonic()
+    passed = (now - then) * 1000
+    percents = [100 - 100 * (after[file] - before[file]) / passed for file in after if file in before]
+    percents += read(busy).values()
+    before, then = after, now
+    if percents:
+        # The busiest one, like the Windows Task Manager. ":2" keeps the space of two digits, so the bar doesn't move
+        print(f"{round(min(max(*percents, 0), 100)):2}", flush=True)

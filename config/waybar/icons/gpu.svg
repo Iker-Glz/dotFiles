@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 24 16" fill="none" stroke="#89b4fa" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Graphics: a card with two fans, its metal bracket on the left and its connector below -->
+  <path d="M1 1.5h1.8v13"/>
+  <rect x="2.8" y="2.6" width="20" height="9.6" rx="1.4"/>
+  <g stroke-width="1.1">
+    <circle cx="8.2" cy="7.4" r="3.1"/>
+    <path d="M8.2 7.4V4.6M8.2 7.4l2.4 1.4M8.2 7.4L5.8 8.8"/>
+  </g>
+  <g stroke-width="1.1">
+    <circle cx="17.2" cy="7.4" r="3.1"/>
+    <path d="M17.2 7.4V4.6M17.2 7.4l2.4 1.4M17.2 7.4l-2.4 1.4"/>
+  </g>
+  <path d="M6 13.9h8" stroke-width="1.8" stroke-linecap="butt"/>
+</svg>

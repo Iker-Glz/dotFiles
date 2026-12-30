@@ -40,10 +40,37 @@ window#waybar {
     background: @surface;
 }
 
-#custom-home, #custom-firefox, #custom-power { font-size: 16px; }
+#custom-home, #custom-power { font-size: 16px; }
 #custom-home  { margin-left: 5px; }
 #custom-power { margin-right: 5px; }
 #custom-kitty, #custom-wpilib, #clock { font-weight: bold; }
+
+/* The apps: kitty, VS Code, Firefox and the other open ones (#taskbar) */
+#custom-kitty, #custom-wpilib, #custom-firefox, #taskbar button {
+    min-width: 28px;
+    padding: 0;
+    border-radius: 6px;
+}
+#taskbar button {
+    margin: 4px 1px;
+    color: @pink;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+}
+#taskbar button:hover { background: @surface; }
+
+/* "Propo": in the normal font the symbols are wider than their space, so they'd be off-centre in the square */
+#custom-firefox, #taskbar button label {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font";
+    font-size: 16px;
+}
+
+/* The one you're using: a pink square with the symbol in the black of the bar, a bit see-through too */
+#custom-kitty.active, #custom-wpilib.active, #custom-firefox.active, #taskbar button.active {
+    background: @pink;
+    color: alpha(@base, 0.85);
+}
 
 /* What's playing: small text, then the three buttons close together */
 #mpris.song { font-size: 11px; padding-right: 4px; }

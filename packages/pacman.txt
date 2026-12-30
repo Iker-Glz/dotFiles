@@ -109,7 +109,7 @@ neovim                  # terminal code editor (config in config/nvim)
 # WPILib ships its own JDK + VS Code, but a system JDK is handy for
 # running gradle outside the WPILib VS Code. WPILib 2027 needs Java 25.
 jdk25-openjdk
-python
+python                  # the top bar uses it too (bin/bar-app)
 python-pip
 cmake
 android-tools           # adb / fastboot for Android Studio and real phones

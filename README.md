@@ -39,7 +39,8 @@ hyprlock, hypridle and hyprpaper still use their `.conf` files.
 |---|---|
 | Home | Hides every window. Click it again and they come back as they were |
 | Name of the active window | |
-| `>_` / `</>` / Firefox | Opens kitty / WPILib's VS Code / Firefox |
+| `>_` / `</>` / Firefox | Always there. Goes to kitty / VS Code / Firefox, or opens it if it's closed. Click again for its next window, middle button for a new one |
+| The other open apps | One symbol for each window. Goes to it |
 | Song and ⏮ ⏯ ⏭ | Controls what's playing. Hidden when there's nothing |
 
 | Right (blue) | What a click does |
@@ -49,8 +50,13 @@ hyprlock, hypridle and hyprpaper still use their `.conf` files.
 | Processor temperature, battery | |
 | Power | Menu: lock, sleep, log out, restart, shut down |
 
+The app you're using is a pink square. WPILib's VS Code and the normal one share the `</>` button, because Hyprland sees them as the
+same app. If neither is open, a click opens WPILib's. The middle button always opens WPILib's.
+
+An app without its own symbol shows an empty window. To give it one, add it to the list in `wlr/taskbar`, in `config/waybar/config.jsonc`.
+
 The date and time are in the middle, in purple. The buttons are in `config/waybar/config.jsonc`, the colours in
-`config/waybar/style.css` and the two menus in `bin/bar-menu`.
+`config/waybar/style.css`, the two menus in `bin/bar-menu` and what the three fixed apps do in `bin/bar-app`.
 
 **Home doesn't really minimize**, because Hyprland can't: it takes you to an empty workspace. If you open something there,
 your other windows are still in theirs (`Super + 1..0`, or swipe with 3 fingers).

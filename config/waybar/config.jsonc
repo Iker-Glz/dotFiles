@@ -1,6 +1,6 @@
 // waybar — the top bar. Docs: https://github.com/Alexays/Waybar/wiki
 //
-//   left (pink):      home, window name, kitty, WPILib's VS Code, Firefox, what's playing
+//   left (pink):      home, window name, kitty, VS Code, Firefox, the other open apps, what's playing
 //   middle (purple):  date and time
 //   right (blue):     Wi-Fi, volume, processor temperature, battery, power
 //
@@ -17,7 +17,7 @@
     "spacing": 2,
 
     "modules-left": [
-        "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/firefox",
+        "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/firefox", "wlr/taskbar",
         "mpris#song", "mpris#previous", "mpris#play", "mpris#next"
     ],
     "modules-center": ["clock"],
@@ -36,23 +36,66 @@
         "separate-outputs": true
     },
 
+    // These three are always there, open or not. A click goes to the app (or opens it if it's closed), and
+    // the middle button opens another window. "exec" makes them pink when they're active (see bin/bar-app)
     // "&lt;" and "&gt;" are < and >
     "custom/kitty": {
         "format": "&gt;_",
         "tooltip-format": "kitty",
-        "on-click": "setsid -f kitty"
+        "exec": "~/.local/bin/bar-app watch kitty",
+        "return-type": "json",
+        "on-click": "~/.local/bin/bar-app open kitty kitty",
+        "on-click-middle": "setsid -f kitty"
     },
 
     "custom/wpilib": {
         "format": "&lt;/&gt;",
-        "tooltip-format": "WPILib VS Code",
-        "on-click": "setsid -f ~/.local/bin/frc-code"
+        "tooltip-format": "VS Code (WPILib)",
+        "exec": "~/.local/bin/bar-app watch code",       // WPILib's VS Code and the normal one are both "code"
+        "return-type": "json",
+        "on-click": "~/.local/bin/bar-app open code ~/.local/bin/frc-code",
+        "on-click-middle": "setsid -f ~/.local/bin/frc-code"
     },
 
     "custom/firefox": {
         "format": "",
         "tooltip-format": "Firefox",
-        "on-click": "setsid -f firefox"
+        "exec": "~/.local/bin/bar-app watch firefox",
+        "return-type": "json",
+        "on-click": "~/.local/bin/bar-app open firefox firefox",
+        "on-click-middle": "setsid -f firefox"
+    },
+
+    // The other open apps, one symbol for each window. To give an app its own symbol, open it, find its class
+    // with "hyprctl clients" and add a line. Symbols: https://www.nerdfonts.com/cheat-sheet
+    "wlr/taskbar": {
+        "format": "app:{app_id}",
+        "justify": "center",
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "ignore-list": ["kitty", "code", "Code", "firefox"],      // the three above
+        "rewrite": {
+            "app:.*thunar":                   "󰉋",
+            "app:org.pulseaudio.pavucontrol": "󰕾",
+            "app:nm-connection-editor":       "󱚾",
+            "app:blueman-manager":            "󰂯",
+            "app:.*seahorse.*":               "󰌆",
+            "app:.*file-?roller":             "󰗄",
+            "app:nwg-look":                   "󰏘",
+            "app:obsidian":                   "󰇈",
+            "app:.*claude.*":                 "󰛄",
+            "app:advantagescope.*":           "󰄪",
+            "app:choreo":                     "󰴠",
+            "app:firstdriverstation":         "󰊗",
+            "app:wpiemu_app":                 "󰚩",
+            "app:jetbrains-studio":           "󰀴",
+            "app:emulator":                   "󰀲",
+            "app:.*virt-manager":             "󰍹",
+            "app:spotify":                    "󰓇",
+            "app:discord":                    "󰙯",
+            // Every other app. Waybar tries these in alphabetical order, and the ~ keeps this one last
+            "~|app:.*":                       "󰘔"
+        }
     },
 
     // What's playing (Spotify, a YouTube tab...). These four hide when there's nothing

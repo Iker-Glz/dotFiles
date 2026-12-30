@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+# The apps that are always in the top bar: kitty, VS Code and Firefox (config/waybar/config.jsonc)
+#
+#   bar-app watch <class>              tells the bar when that app is the active one, so it turns pink
+#   bar-app open <class> <command>     goes to the app, or opens it if it's closed.
+#                                      If you're already in it, goes to its next window
+#
+# To find the class of an app, open it and run:  hyprctl clients
+import json
+import os
+import socket
+import subprocess
+import sys
+
+
+def hyprctl(*args):
+    return subprocess.run(["hyprctl", *args], capture_output=True, encoding="utf-8").stdout
+
+
+def active_window():
+    return json.loads(hyprctl("activewindow", "-j"))      # {} when there isn't one
+
+
+def watch(app):
+    def show(active):
+        # Waybar hides a button without text. What you see is its "format" in config.jsonc
+        print(json.dumps({"text": app, "class": ["active"] if active else []}), flush=True)
+
+    # Hyprland writes a line here every time something happens. This is the one that matters:
+    #   activewindow>>class,title         (just a comma when no window is active)
+    events = socket.socket(socket.AF_UNIX)
+    events.connect(f"{os.environ['XDG_RUNTIME_DIR']}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}/.socket2.sock")
+
+    was_active = active_window().get("class", "").lower() == app
+    show(was_active)
+    for line in events.makefile(encoding="utf-8", errors="replace"):
+        event, _, data = line.partition(">>")
+        if event == "activewindow":
+            active = data.partition(",")[0].lower() == app
+            if active != was_active:
+                show(active)
+                was_active = active
+
+
+def open_app(app, command):
+    windows = [
+        window for window in json.loads(hyprctl("clients", "-j"))
+        if window["class"].lower() == app
+        and not window["hidden"]      # a kitty replaced by the app you opened from it
+        and not window["pinned"]      # Firefox's Picture-in-Picture
+    ]
+    if not windows:
+        os.execvp("setsid", ["setsid", "-f", *command])    # setsid: waybar closes what it opened when it restarts
+
+    windows.sort(key=lambda window: window["focusHistoryID"])     # the last one you used comes first
+    window = windows[0]
+    if window["address"] == active_window().get("address"):
+        if len(windows) == 1:
+            return
+        window = windows[-1]      # the one you left the longest ago, so more clicks go through all of them
+    hyprctl("dispatch", f'hl.dsp.focus({{ window = "address:{window["address"]}" }})')
+
+
+match sys.argv[1:]:
+    case ["watch", app]:
+        watch(app.lower())
+    case ["open", app, *command] if command:
+        open_app(app.lower(), command)
+    case _:
+        sys.exit("Usage:  bar-app watch <class>   or   bar-app open <class> <command>")

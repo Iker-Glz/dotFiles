@@ -92,7 +92,6 @@
             "app:wpiemu_app":                 "󰚩",
             "app:jetbrains-studio":           "󰀴",
             "app:emulator":                   "󰀲",
-            "app:.*virt-manager":             "󰍹",
             "app:spotify":                    "󰓇",
             "app:discord":                    "󰙯",
             // Every other app. Waybar tries these in alphabetical order, and the ~ keeps this one last

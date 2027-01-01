@@ -182,29 +182,6 @@ setup_snapshots() {
     fi
 }
 
-# VM disks (tens of GB) must not live inside the snapshots of /: every snapshot
-# would keep old copies of the disk and slowly fill the drive. A separate
-# subvolume is left out of snapshots; copy-on-write off is faster for VM disks.
-setup_vm_storage() {
-    local dir=/var/lib/libvirt/images
-    [[ -d /var/lib/libvirt ]] || return 0                     # libvirt not installed
-    [[ "$(findmnt -no FSTYPE -T /var/lib/libvirt 2>/dev/null)" == "btrfs" ]] || return 0
-    if [[ -d "$dir" && "$(stat -c %i "$dir")" == 256 ]]; then  # inode 256 = already a subvolume
-        return 0
-    fi
-    if [[ -d "$dir" ]] && (( ! DRY_RUN )) && [[ -n "$(sudo find "$dir" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-        warn "$dir already has VM disks in it, not touching it (see docs/virtual-machines.md)."
-        return 0
-    fi
-    info "Keeping VM disks out of snapshots ($dir becomes its own btrfs subvolume)..."
-    if [[ -d "$dir" ]]; then run sudo rmdir "$dir"; fi
-    run sudo btrfs subvolume create "$dir"
-    run sudo chmod 711 "$dir"
-    if command -v chattr &>/dev/null; then
-        run sudo chattr +C "$dir"                               # no copy-on-write for new VM disks
-    fi
-}
-
 # GRUB: Arch ships os-prober switched off, so Windows would be missing from
 # the boot menu. Turn it on, then rebuild the menu (this also adds the
 # snapshot entries from grub-btrfs).
@@ -246,22 +223,12 @@ setup_system() {
     run sudo systemctl enable --now NetworkManager.service
     run sudo systemctl enable --now bluetooth.service
     run sudo systemctl enable sddm.service                 # login screen (starts next boot)
-    run sudo systemctl enable --now libvirtd.service       # virtual machines
     setup_robot_names
 
-    # kvm: fast Android emulator + VMs.  libvirt: use virt-manager without a password
-    local g
-    for g in kvm libvirt; do
-        if getent group "$g" >/dev/null && ! id -nG "$USER" | grep -qw "$g"; then
-            info "Adding $USER to the $g group..."
-            run sudo usermod -aG "$g" "$USER"
-        fi
-    done
-
-    # The default VM network (NAT) starts automatically
-    if (( ! DRY_RUN )) && command -v virsh &>/dev/null; then
-        sudo virsh net-autostart default >/dev/null 2>&1 || true
-        sudo virsh net-start default >/dev/null 2>&1 || true
+    # kvm: fast Android emulator
+    if getent group kvm >/dev/null && ! id -nG "$USER" | grep -qw kvm; then
+        info "Adding $USER to the kvm group..."
+        run sudo usermod -aG kvm "$USER"
     fi
 
     # Rootless podman (used by distrobox) needs a range of sub-user IDs
@@ -278,7 +245,6 @@ setup_system() {
 
     detect_grub
     setup_snapshots
-    setup_vm_storage
     setup_grub
 }
 
@@ -392,7 +358,7 @@ setup_user
 
 info "Done!"
 if (( INSTALL_PKGS )); then
-    info "Reboot now: new groups (kvm, libvirt), zsh and the login screen apply after a reboot."
+    info "Reboot now: the new group (kvm), zsh and the login screen apply after a reboot."
 fi
 info "Then pick 'Hyprland' at the login screen. Check the config with:  hyprctl configerrors"
 if (( INSTALL_PKGS )); then

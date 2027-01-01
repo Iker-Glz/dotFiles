@@ -22,14 +22,13 @@ Many Windows 11 laptops encrypt the disk by default ("Device encryption").
 
 ## 4. Make space
 - [ ] Disk Management (`diskmgmt.msc`) → right-click C: → **Shrink Volume**.
-      Give Arch **at least 100 GB, 150 GB+ if you'll use the Windows VM and Android emulators**
-      (the VM disk alone can grow to 80 GB, and every WPILib version takes several GB).
+      Give Arch **at least 100 GB** (every WPILib version and every Android emulator takes several GB).
 - [ ] Leave the freed space **unallocated**. The Arch installer will use it.
 
 ## 5. BIOS / UEFI
 - [ ] Find your laptop's keys for the **BIOS** and the **boot menu** (F2, F12, Esc, Del...).
 - [ ] **Secure Boot**: easiest is to turn it off (it can be turned back on later with `sbctl`).
-- [ ] **Virtualization** (Intel VT-x / AMD SVM) must be **on**: it's needed for the Android emulator and VMs.
+- [ ] **Virtualization** (Intel VT-x / AMD SVM) must be **on**: it's needed for the Android emulator.
       Check in Windows: Task Manager → Performance → CPU → "Virtualization: Enabled".
 - [ ] Storage mode **RAID / Intel RST (VMD)**: leave it as it is. Linux has a driver for it, and changing it can stop
       Windows from starting. After booting the USB, run `lsblk`: your SSD should be there (`nvme0n1`).

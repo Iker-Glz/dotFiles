@@ -4,4 +4,3 @@ visual-studio-code-bin     # official Microsoft build (extensions marketplace wo
 claude-desktop             # Claude app (Anthropic's own Linux build, repackaged for Arch)
 claude-code                # Claude in the terminal: type `claude` in kitty
 android-studio             # Android IDE (bundles its own JDK and SDK manager)
-virtio-win                 # Windows VM drivers ISO (faster disk/network in the VM)

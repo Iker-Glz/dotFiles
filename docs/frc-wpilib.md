@@ -2,7 +2,7 @@
 
 **Short version:** write, build, deploy and simulate robot code on Arch, and drive the robot in practice.
 Boot into **Windows for competitions** (from Linux, the Driver Station can't connect to the field) and for
-Phoenix Tuner X, which also runs in the Windows VM ([virtual-machines.md](virtual-machines.md)).
+Phoenix Tuner X.
 
 > **2027 is a big change.** Robots now use the **Systemcore** instead of the roboRIO, and WPILib 2027 only
 > works with Systemcore. For a robot that still has a roboRIO, keep using
@@ -20,7 +20,7 @@ Phoenix Tuner X, which also runs in the Windows VM ([virtual-machines.md](virtua
 | **FIRST Driver Station** (Systemcore) | ⚠️ | For practice and at home. It **can't connect to the competition field (FMS)** from Linux: use Windows at events |
 | **Limelight** | ✅ | Its settings are a web page ([below](#limelight)) |
 | **REV Hardware Client 2** | ✅ | Has a Linux version ([below](#rev-hardware-client-2)). The old REV Hardware Client was Windows-only and is discontinued |
-| **Phoenix Tuner X** (CTRE) | ❌ | Windows (the VM is fine), Mac or iPhone ([below](#phoenix-tuner-x-and-canivore-ctre)) |
+| **Phoenix Tuner X** (CTRE) | ❌ | Windows, Mac or iPhone ([below](#phoenix-tuner-x-and-canivore-ctre)) |
 | **Driver Station and Imaging Tool for the roboRIO** (2026 and older) | ❌ | Windows only (FRC Game Tools) |
 
 Sources: [2027 software and what works with what](https://github.com/wpilibsuite/SystemcoreTesting),
@@ -195,8 +195,8 @@ works. Set your team number and it connects to the robot by itself.
 
 ## Phoenix Tuner X and CANivore (CTRE)
 
-- For 2027 you need **Phoenix Tuner X Preview**: [Windows](https://apps.microsoft.com/detail/9n17ns6nm06v) (the
-  [Windows VM](virtual-machines.md) is fine) or [Mac/iPhone](https://testflight.apple.com/join/1kftrjGW).
+- For 2027 you need **Phoenix Tuner X Preview**: [Windows](https://apps.microsoft.com/detail/9n17ns6nm06v)
+  or [Mac/iPhone](https://testflight.apple.com/join/1kftrjGW).
   It can be installed next to the normal one, which is for 2026.
 - **CANivore**: the Systemcore needs an extra package. Download the `canivore-usb` file for your OS image from
   [CTRE's 2027 page](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md#downloads),
@@ -229,7 +229,7 @@ works. Set your team number and it connects to the robot by itself.
 
 - Get the Linux version from REV's website (start at the [REV Hardware Client 2 docs](https://docs.revrobotics.com/rev-hardware-client-2)).
 - It only talks to devices on **2026 firmware or newer**. Older SPARKs need one update through
-  **Recovery Mode** first. If that won't work on Linux, do it once from Windows or the VM.
+  **Recovery Mode** first. If that won't work on Linux, do it once from Windows.
 - If it doesn't see a SPARK plugged in over USB, follow REV's Linux notes: on Linux your user has to
   be in the right group to use REV USB devices. Their changelog has a Linux fix for exactly this.
 
@@ -299,7 +299,5 @@ one you have on Arch. Inside the box, `distrobox-export --app <name>` adds an ap
 
 ## Windows-only tools
 
-Use the **Windows VM** for Phoenix Tuner X and the roboRIO Imaging Tool (2026 and older), with the
-device's USB handed to the VM. See [virtual-machines.md](virtual-machines.md).
-**Don't drive the robot from the VM**: use the Driver Station on Arch, or real Windows (reboot) for a roboRIO
-robot and for competitions.
+Reboot into Windows for Phoenix Tuner X, the roboRIO Imaging Tool (2026 and older), driving a roboRIO robot
+and competitions. To practice with a 2027 robot, the Driver Station on Arch is enough.

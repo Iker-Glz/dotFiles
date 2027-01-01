@@ -123,13 +123,7 @@ libusb                  # Driver Station: game controllers
 libsm                   # Driver Station: only if you switch it to X11 mode
 webkit2gtk-4.1          # Choreo draws its window with this
 
-# ── Virtual machines & containers ──
-qemu-desktop            # the VM engine (KVM)
-libvirt
-virt-manager            # VirtualBox-like GUI
-edk2-ovmf               # UEFI firmware (needed for Windows 11 VMs)
-swtpm                   # virtual TPM (needed for Windows 11 VMs)
-dnsmasq                 # VM networking
+# ── Containers ──
 distrobox               # run Ubuntu (or any distro) inside a terminal
 podman                  # container engine distrobox uses
 

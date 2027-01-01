@@ -25,7 +25,7 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
 | `bin/` | My scripts (linked into `~/.local/bin`) |
 | `wallpapers/` | `spiderman_wp.png` (desktop) and `black_wp.png` (lock screen) |
-| `docs/` | Dual-boot checklist, FRC/WPILib + Android on Linux, virtual machines |
+| `docs/` | Dual-boot checklist, FRC/WPILib + Android on Linux |
 
 ### Hyprland config files (`config/hypr/`)
 
@@ -94,10 +94,10 @@ cd ~/dotFiles
 
 `./install.sh --packages`:
 1. installs everything in `packages/` (plus the **AUR helper yay**), and **video drivers for your GPU** (Intel/AMD detected automatically; NVIDIA gets a warning with the setup guide)
-2. enables Wi-Fi, Bluetooth, the login screen, virtual machines (libvirt) and finding the robot by name (`robot.local`)
-3. adds you to the `kvm` + `libvirt` groups (Android emulator, VMs) and sets up podman for distrobox
+2. enables Wi-Fi, Bluetooth, the login screen and finding the robot by name (`robot.local`)
+3. adds you to the `kvm` group (Android emulator) and sets up podman for distrobox
 4. makes **zsh** your shell
-5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
+5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update)
 6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
 7. links the configs and wallpapers (below), sets Firefox / Thunar as default apps, applies the VS Code keyring fix, makes btop see-through and creates `~/XD` for your projects
 
@@ -105,7 +105,7 @@ Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.confi
 `wallpapers/*` into `~/Pictures/Wallpapers/`, so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
 Anything already there is moved to `backup/` (git-ignored), never deleted. Running it again is safe.
 
-**Reboot after the first install** (new groups and the shell change apply after a reboot).
+**Reboot after the first install** (the new group and the shell change apply after a reboot).
 
 Then get the robot software (WPILib, FIRST Driver Station, Choreo and WPI Emulator), which isn't in the package lists:
 
@@ -178,7 +178,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
 - [ ] Sign in to Claude twice: in the app (`Alt + Space` → Claude) and in kitty (type `claude`)
 - [ ] Get WPILib, the Driver Station, Choreo and WPI Emulator: `frc-install`
-- [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio) and `docs/virtual-machines.md`
+- [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio)
 
 ## Inspiration
 

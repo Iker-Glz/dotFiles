@@ -20,6 +20,7 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 | `config/starship.toml` | The terminal prompt (shows git branch, Java/Gradle in robot projects) |
 | `config/claude-desktop-flags.conf` | Options for the Claude app (makes it remember your sign-in) |
 | `config/electron-flags.conf` | Options for Obsidian (lets it use the keyring) |
+| `config/spotify-launcher.conf` | Options for Spotify (makes it run natively on Wayland) |
 | `home/.zshrc` | zsh shell: autosuggestions, syntax highlighting, Windows-like keys, FRC helpers, and what a new kitty window runs |
 | `packages/` | Packages to install (`pacman.txt` official, `aur.txt` AUR) |
 | `bin/` | My scripts (linked into `~/.local/bin`) |
@@ -72,7 +73,7 @@ You can see the wallpaper through every app. To change how much (1 = solid, lowe
 
 | What | Where |
 |---|---|
-| All apps: VS Code, AdvantageScope, Firefox... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
+| All apps: VS Code, AdvantageScope, Firefox, Spotify... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
 | kitty and what runs inside it (yazi, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
 | Top bar and its menus, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
 

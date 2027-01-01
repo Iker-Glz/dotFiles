@@ -60,6 +60,7 @@ gvfs
 file-roller
 firefox
 obsidian                # notes, saved as Markdown files in a normal folder
+spotify-launcher        # Spotify: downloads the official app the first time you open it, and updates it
 btop
 fastfetch
 nwg-look                # GUI to set GTK theme / icons / cursor

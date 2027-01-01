@@ -40,7 +40,7 @@ hyprlock, hypridle and hyprpaper still use their `.conf` files.
 |---|---|
 | Home | Hides every window. Click it again and they come back as they were |
 | Name of the active window | |
-| `>_` / `</>` / Firefox | Always there. Goes to kitty / VS Code / Firefox, or opens it if it's closed. Click again for its next window, middle button for a new one |
+| `>_` / `</>` / Chrome | Always there. Goes to kitty / VS Code / Chrome, or opens it if it's closed. Click again for its next window, middle button for a new one |
 | The other open apps | One symbol for each window. Goes to it |
 | Song and ⏮ ⏯ ⏭ | Controls what's playing. Hidden when there's nothing |
 
@@ -73,7 +73,7 @@ You can see the wallpaper through every app. To change how much (1 = solid, lowe
 
 | What | Where |
 |---|---|
-| All apps: VS Code, AdvantageScope, Firefox, Spotify... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
+| All apps: VS Code, AdvantageScope, Chrome, Spotify... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
 | kitty and what runs inside it (yazi, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
 | Top bar and its menus, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
 
@@ -99,7 +99,7 @@ cd ~/dotFiles
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update) and keeps VM disks out of the snapshots
 6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
-7. links the configs and wallpapers (below), sets Firefox / Thunar as default apps, applies the VS Code keyring fix, makes btop see-through and creates `~/XD` for your projects
+7. links the configs and wallpapers (below), sets Chrome / Thunar as default apps, applies the VS Code keyring fix, makes btop see-through and creates `~/XD` for your projects
 
 Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/`, `home/*` into `~` and
 `wallpapers/*` into `~/Pictures/Wallpapers/`, so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
@@ -134,7 +134,7 @@ frc-install
 | `Super + 1..0` | Go to workspace N | Taskbar app N |
 | `Super + Shift + 1..0` | Move window to workspace N | |
 | `Ctrl + Alt + G` / `Ctrl + Alt + T` / `Super + Enter` | Terminal (kitty), opens in `~/XD` | Git Bash (`Ctrl + Alt + G`) |
-| `Super + B` / `Super + C` | Firefox / VS Code | |
+| `Super + B` / `Super + C` | Chrome / VS Code | |
 | `Alt + =` | Calculator in rofi | |
 | `Super + arrows` | Move focus | |
 | `Super + Shift + arrows` | Move window | Snap |
@@ -159,6 +159,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 | `frc-vendordeps` | Add or update Phoenix 6 and ChoreoLib in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
 | `claude` | Claude Code, working in the folder you're in. `Alt + V` pastes a screenshot into it (`Ctrl + V` pastes text) |
+| `claude --chrome` | The same, but it can also use Chrome: open pages, click, fill in forms (needs the Claude extension, see the list below) |
 | `y` | Browse files with yazi; when you quit, the terminal moves to that folder |
 | `z part-of-a-folder` | Jump to a folder you've visited before (zoxide) |
 | `Ctrl + R` | Fuzzy-search your command history (fzf) |
@@ -177,6 +178,9 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 - [ ] Set your git name/email: `git config --global user.name "..."` and `git config --global user.email "..."`
 - [ ] Sign in to GitHub from the terminal: `gh auth login`
 - [ ] Sign in to Claude twice: in the app (`Alt + Space` → Claude) and in kitty (type `claude`)
+- [ ] Let Claude use Chrome: add the [Claude extension](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn),
+      sign in to it with the same account, and run `claude --chrome`. If it says it isn't connected, close Chrome completely,
+      open it again and type `/chrome` in Claude
 - [ ] Get WPILib, the Driver Station, Choreo and WPI Emulator: `frc-install`
 - [ ] Read `docs/frc-wpilib.md` (WPILib 2027, Driver Station, vendor libraries, Android Studio) and `docs/virtual-machines.md`
 

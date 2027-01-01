@@ -1,5 +1,6 @@
 # AUR packages (need an AUR helper like yay or paru).
 # Installed by: ./install.sh --packages
+google-chrome              # browser. Not Firefox, because the Claude extension only works in Chrome and similar ones
 visual-studio-code-bin     # official Microsoft build (extensions marketplace works)
 claude-desktop             # Claude app (Anthropic's own Linux build, repackaged for Arch)
 claude-code                # Claude in the terminal: type `claude` in kitty

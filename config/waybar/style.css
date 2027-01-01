@@ -27,7 +27,7 @@ window#waybar {
 .modules-center { color: @purple; }
 .modules-right  { color: @blue; }
 
-#custom-home, #window, #custom-kitty, #custom-wpilib, #custom-firefox, #mpris,
+#custom-home, #window, #custom-kitty, #custom-wpilib, #custom-chrome, #mpris,
 #clock, #network, #pulseaudio, #cpu, #memory, #custom-gpu, #temperature, #battery, #custom-power {
     padding: 0 9px;
     margin: 4px 0;
@@ -35,7 +35,7 @@ window#waybar {
 }
 
 /* The ones you can click light up under the mouse */
-#custom-home:hover, #custom-kitty:hover, #custom-wpilib:hover, #custom-firefox:hover, #mpris:hover,
+#custom-home:hover, #custom-kitty:hover, #custom-wpilib:hover, #custom-chrome:hover, #mpris:hover,
 #network:hover, #pulseaudio:hover, #cpu:hover, #memory:hover, #custom-gpu:hover, #custom-power:hover {
     background-color: @surface;      /* not "background", which would remove the drawings of the task manager */
 }
@@ -45,8 +45,8 @@ window#waybar {
 #custom-power { margin-right: 5px; }
 #custom-kitty, #custom-wpilib, #clock { font-weight: bold; }
 
-/* The apps: kitty, VS Code, Firefox and the other open ones (#taskbar) */
-#custom-kitty, #custom-wpilib, #custom-firefox, #taskbar button {
+/* The apps: kitty, VS Code, Chrome and the other open ones (#taskbar) */
+#custom-kitty, #custom-wpilib, #custom-chrome, #taskbar button {
     min-width: 28px;
     padding: 0;
     border-radius: 6px;
@@ -61,13 +61,13 @@ window#waybar {
 #taskbar button:hover { background: @surface; }
 
 /* "Propo": in the normal font the symbols are wider than their space, so they'd be off-centre in the square */
-#custom-firefox, #taskbar button label {
+#custom-chrome, #taskbar button label {
     font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font";
     font-size: 16px;
 }
 
 /* The one you're using: a pink square with the symbol in the black of the bar, a bit see-through too */
-#custom-kitty.active, #custom-wpilib.active, #custom-firefox.active, #taskbar button.active {
+#custom-kitty.active, #custom-wpilib.active, #custom-chrome.active, #taskbar button.active {
     background: @pink;
     color: alpha(@base, 0.85);
 }

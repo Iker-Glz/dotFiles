@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The apps that are always in the top bar: kitty, VS Code and Firefox (config/waybar/config.jsonc)
+# The apps that are always in the top bar: kitty, VS Code and Chrome (config/waybar/config.jsonc)
 #
 #   bar-app watch <class>              tells the bar when that app is the active one, so it turns pink
 #   bar-app open <class> <command>     goes to the app, or opens it if it's closed.
@@ -47,7 +47,7 @@ def open_app(app, command):
         window for window in json.loads(hyprctl("clients", "-j"))
         if window["class"].lower() == app
         and not window["hidden"]      # a kitty replaced by the app you opened from it
-        and not window["pinned"]      # Firefox's Picture-in-Picture
+        and not window["pinned"]      # a video in Picture-in-Picture
     ]
     if not windows:
         os.execvp("setsid", ["setsid", "-f", *command])    # setsid: waybar closes what it opened when it restarts

@@ -23,7 +23,7 @@ hl.config({
 
         -- See-through windows: 1.0 = solid, lower = you see more of the wallpaper.
         -- Hyprland does this itself, so it works for every app (VS Code, AdvantageScope,
-        -- Firefox...). Fullscreen windows stay solid. For the exceptions, see rules.lua
+        -- Chrome...). Fullscreen windows stay solid. For the exceptions, see rules.lua
         active_opacity   = 0.85,   -- the window you're using
         inactive_opacity = 0.78,   -- the other ones
 

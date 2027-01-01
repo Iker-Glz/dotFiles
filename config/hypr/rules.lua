@@ -34,10 +34,10 @@ for i, class in ipairs(floaters) do
     hl.window_rule({ name = "float-" .. i, match = { class = class }, float = true })
 end
 
--- Firefox Picture-in-Picture: floating and visible on every workspace
+-- Chrome's Picture-in-Picture (a video in its own small window): floating and visible on every workspace
 hl.window_rule({
     name  = "pip",
-    match = { title = "^(Picture-in-Picture)$" },
+    match = { title = "^(Picture in picture)$" },
     float = true,
     pin   = true,
     opaque = true,   -- not see-through: it's a video

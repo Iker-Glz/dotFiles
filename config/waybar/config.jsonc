@@ -1,6 +1,6 @@
 // waybar — the top bar. Docs: https://github.com/Alexays/Waybar/wiki
 //
-//   left (pink):      home, window name, kitty, VS Code, Firefox, the other open apps, what's playing
+//   left (pink):      home, window name, kitty, VS Code, Chrome, the other open apps, what's playing
 //   middle (purple):  date and time
 //   right (blue):     Wi-Fi, volume, processor / RAM / graphics use, processor temperature, battery, power
 //
@@ -17,7 +17,7 @@
     "spacing": 2,
 
     "modules-left": [
-        "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/firefox", "wlr/taskbar",
+        "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/chrome", "wlr/taskbar",
         "mpris#song", "mpris#previous", "mpris#play", "mpris#next"
     ],
     "modules-center": ["clock"],
@@ -59,13 +59,13 @@
         "on-click-middle": "setsid -f ~/.local/bin/frc-code"
     },
 
-    "custom/firefox": {
-        "format": "",
-        "tooltip-format": "Firefox",
-        "exec": "~/.local/bin/bar-app watch firefox",
+    "custom/chrome": {
+        "format": "",
+        "tooltip-format": "Chrome",
+        "exec": "~/.local/bin/bar-app watch google-chrome",
         "return-type": "json",
-        "on-click": "~/.local/bin/bar-app open firefox firefox",
-        "on-click-middle": "setsid -f firefox"
+        "on-click": "~/.local/bin/bar-app open google-chrome google-chrome-stable",
+        "on-click-middle": "setsid -f google-chrome-stable"
     },
 
     // The other open apps, one symbol for each window. To give an app its own symbol, open it, find its class
@@ -75,7 +75,8 @@
         "justify": "center",
         "tooltip-format": "{title}",
         "on-click": "activate",
-        "ignore-list": ["kitty", "code", "Code", "firefox"],      // the three above
+        // The three above, and the small window of a Picture-in-Picture video
+        "ignore-list": ["kitty", "code", "Code", "google-chrome", "Google-chrome", "Picture in picture"],
         "rewrite": {
             "app:.*thunar":                   "󰉋",
             "app:org.pulseaudio.pavucontrol": "󰕾",

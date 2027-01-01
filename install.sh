@@ -305,10 +305,10 @@ setup_user() {
         fi
     fi
 
-    # Firefox opens links, Thunar opens folders (stops VS Code from grabbing "open folder")
+    # Chrome opens links, Thunar opens folders (stops VS Code from grabbing "open folder")
     if command -v xdg-mime &>/dev/null; then
-        info "Default apps: Firefox for links, Thunar for folders..."
-        run xdg-mime default firefox.desktop x-scheme-handler/http x-scheme-handler/https text/html
+        info "Default apps: Chrome for links, Thunar for folders..."
+        run xdg-mime default google-chrome.desktop x-scheme-handler/http x-scheme-handler/https text/html
         run xdg-mime default thunar.desktop inode/directory
     fi
 

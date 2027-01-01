@@ -31,8 +31,10 @@ Many Windows 11 laptops encrypt the disk by default ("Device encryption").
 - [ ] **Secure Boot**: easiest is to turn it off (it can be turned back on later with `sbctl`).
 - [ ] **Virtualization** (Intel VT-x / AMD SVM) must be **on**: it's needed for the Android emulator and VMs.
       Check in Windows: Task Manager → Performance → CPU → "Virtualization: Enabled".
-- [ ] If storage mode is **RAID / Intel RST**, Linux may not see the SSD → switch to **AHCI**
-      (look up how to do this *without* breaking Windows first: it needs a safe-mode boot trick).
+- [ ] Storage mode **RAID / Intel RST (VMD)**: leave it as it is. Linux has a driver for it, and changing it can stop
+      Windows from starting. After booting the USB, run `lsblk`: your SSD should be there (`nvme0n1`).
+      Only if it's missing, switch to **AHCI** (look up how to do this *without* breaking Windows first:
+      it needs a safe-mode boot trick).
 
 ## 6. USB
 - [ ] Download the ISO from https://archlinux.org/download/ and flash it with Rufus or Ventoy.

@@ -1,0 +1,59 @@
+/* swaync — notifications and the panel that keeps them (Super+N), in Catppuccin Mocha.
+   Its own style (/etc/xdg/swaync/style.css) loads first, so here is only what changes.
+   How long they stay and how wide they are is in config.json. After editing:  swaync-client -R -rs */
+
+:root {
+    /* Backgrounds. The last number of the panel and the alpha: 1 = solid, lower = more see-through */
+    --cc-bg: rgba(30, 30, 46, 0.8);
+    --noti-bg: 30, 30, 46;
+    --noti-bg-alpha: 0.8;
+    --noti-bg-darker: #181825;
+    --noti-bg-hover: #313244;
+    --noti-bg-focus: rgba(69, 71, 90, 0.6);
+    --noti-close-bg: #45475a;
+    --noti-close-bg-hover: #585b70;
+
+    --text-color: #cdd6f4;
+    --text-color-disabled: #6c7086;
+    --bg-selected: #89b4fa;
+
+    --noti-border-color: #89b4fa;
+    --border: 2px solid #89b4fa;
+    --border-radius: 10px;
+    --notification-shadow: none;
+    --notification-icon-size: 48px;
+    --font-size-summary: 14px;
+    --font-size-body: 14px;
+}
+
+* { font-family: "JetBrainsMono Nerd Font"; }
+
+/* The square preview of a screenshot, instead of a circle */
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+    border-radius: 6px;
+}
+
+/* Important ones (they don't go away by themselves) are red */
+.notification-row .notification-background .notification.critical { border-color: #f38ba8; }
+
+/* The panel: a blue border around it, and lighter boxes inside */
+.control-center {
+    border: 2px solid #89b4fa;
+    --noti-bg: 49, 50, 68;
+    --noti-bg-hover: #45475a;
+    --border: 1px solid #45475a;
+}
+
+/* "Clear all", the buttons of a notification, and the "Do not disturb" switch */
+.widget-title > label { font-size: 16px; font-weight: bold; }
+.widget-dnd label { font-size: 14px; }
+.widget-title > button, .notification-action > button {
+    background: #45475a;
+    color: #cdd6f4;
+    border: none;
+    box-shadow: none;
+}
+.widget-title > button:hover, .notification-action > button:hover { background: #585b70; }
+.widget-dnd switch { background: #45475a; }
+.widget-dnd switch:checked { background: #89b4fa; }
+.widget-dnd switch slider { background: #cdd6f4; }

@@ -6,3 +6,5 @@ claude-desktop             # Claude app (Anthropic's own Linux build, repackaged
 claude-code                # Claude in the terminal: type `claude` in kitty
 android-studio             # Android IDE (bundles its own JDK and SDK manager)
 virtio-win                 # Windows VM drivers ISO (faster disk/network in the VM)
+bibata-cursor-theme-bin    # mouse cursor (chosen in config/hypr/hyprland.lua)
+catppuccin-sddm-theme-mocha  # Catppuccin login screen

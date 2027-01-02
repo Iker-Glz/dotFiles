@@ -1,8 +1,10 @@
 // waybar — the top bar. Docs: https://github.com/Alexays/Waybar/wiki
 //
-//   left (pink):      home, window name, kitty, VS Code, Chrome, the other open apps, what's playing
+//   left (pink):      home, window name, kitty, VS Code, Chrome, the other open apps.
+//                     Then, in purple: what's playing, music bars
 //   middle (purple):  date and time
-//   right (blue):     Wi-Fi, volume, processor / RAM / graphics use, processor temperature, battery, power
+//   right (blue):     a red dot if you're recording, Wi-Fi, volume, processor / RAM / graphics use,
+//                     processor temperature, battery, power
 //
 // The colours are in style.css. After editing, restart the bar with:  pkill -SIGUSR2 waybar
 //
@@ -18,11 +20,12 @@
 
     "modules-left": [
         "custom/home", "hyprland/window", "custom/kitty", "custom/wpilib", "custom/chrome", "wlr/taskbar",
-        "mpris#song", "mpris#previous", "mpris#play", "mpris#next"
+        "mpris#song", "mpris#previous", "mpris#play", "mpris#next", "custom/cava"
     ],
     "modules-center": ["clock"],
     "modules-right": [
-        "network", "pulseaudio", "cpu", "memory", "custom/gpu", "temperature", "battery", "custom/power"
+        "custom/recording", "network", "pulseaudio", "cpu", "memory", "custom/gpu", "temperature", "battery",
+        "custom/power"
     ],
 
     // ── Left ────────────────────────────────────────────────────────
@@ -107,8 +110,8 @@
         "dynamic-order": ["title", "artist"],
         "dynamic-importance-order": ["title", "artist"],
         "dynamic-separator": " · ",
-        "title-len": 30,
-        "dynamic-len": 30,
+        "title-len": 22,
+        "dynamic-len": 22,      // longer leaves less room for the name of the window
         "tooltip-format": "{title}\n{artist}"
     },
     "mpris#previous": {
@@ -128,13 +131,30 @@
         "on-click": "playerctl --player=playerctld next"
     },
 
+    // Bars that move with the music. They hide when nothing sounds. They're the last ones, so nothing else moves
+    "custom/cava": {
+        "exec": "~/.local/bin/bar-cava",
+        "tooltip-format": "Music bars (click to see them big)",
+        "on-click": "setsid -f kitty -e cava"
+    },
+
     // ── Middle ──────────────────────────────────────────────────────
     "clock": {
         "format": "{:%a %d %b %H:%M}",      // Fri 12 Nov 18:10
-        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "on-click": "swaync-client -t -sw"  // the notifications, like in Windows
     },
 
     // ── Right ───────────────────────────────────────────────────────
+    // Only there while you record the screen (Super+Shift+R). bin/snip sends the signal when it starts and stops
+    "custom/recording": {
+        "exec": "pgrep -x wf-recorder",
+        "signal": 8,
+        "format": "󰑊",
+        "tooltip-format": "Recording the screen (click to stop)",
+        "on-click": "pkill -INT -x wf-recorder"
+    },
+
     // Shows when you're on the robot's Wi-Fi (e.g. "1234_RobotName")
     "network": {
         "format-wifi": "{icon}  {essid}",

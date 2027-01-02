@@ -16,8 +16,11 @@ hl.bind(mainMod .. " + E",       run(apps.fileManager), { description = "File ma
 hl.bind(mainMod .. " + L",       run("loginctl lock-session"), { description = "Lock screen" })
 hl.bind(mainMod .. " + V",       run("cliphist list | rofi -dmenu -p Clipboard | cliphist decode | wl-copy"),
                                  { description = "Clipboard history" })
-hl.bind(mainMod .. " + SHIFT + S", run("hyprshot -m region --clipboard-only"),
-                                 { description = "Snip a region to the clipboard" })
+hl.bind(mainMod .. " + N",       run("swaync-client -t -sw"), { description = "Notifications" })
+hl.bind(mainMod .. " + SHIFT + S", run("~/.local/bin/snip photo"),
+                                 { description = "Snip a region to the clipboard (click the notification to draw on it)" })
+hl.bind(mainMod .. " + SHIFT + R", run("~/.local/bin/snip video"),
+                                 { description = "Record a region of the screen (press again to stop)" })
 hl.bind("Print",                 run("hyprshot -m output"), { description = "Full screenshot to ~/Pictures/Screenshots" })
 hl.bind(mainMod .. " + period",  run("rofi -modi emoji -show emoji"), { description = "Emoji picker" })
 hl.bind("CTRL + SHIFT + Escape", run(apps.terminal .. " -e btop"),    { description = "Task manager (btop)" })
@@ -91,12 +94,16 @@ hl.bind(mainMod .. " + mouse_down",   hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",     hl.dsp.focus({ workspace = "e-1" }))
 
 -- ── Laptop function keys (also work on the lock screen) ─────────────
-hl.bind("XF86AudioRaiseVolume",  run("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  run("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         run("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
-hl.bind("XF86AudioMicMute",      run("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
-hl.bind("XF86MonBrightnessUp",   run("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", run("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+-- SwayOSD changes the volume or the brightness and shows it on the screen. If it isn't running,
+-- what's after the || changes it anyway, without showing it
+local function osd(option, backup) return run("swayosd-client " .. option .. " || " .. backup) end
+
+hl.bind("XF86AudioRaiseVolume",  osd("--output-volume raise",       "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  osd("--output-volume lower",       "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         osd("--output-volume mute-toggle", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
+hl.bind("XF86AudioMicMute",      osd("--input-volume mute-toggle",  "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
+hl.bind("XF86MonBrightnessUp",   osd("--brightness raise",          "brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", osd("--brightness lower",          "brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
 hl.bind("XF86AudioNext",  run("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev",  run("playerctl previous"),   { locked = true })
 hl.bind("XF86AudioPlay",  run("playerctl play-pause"), { locked = true })

@@ -1,0 +1,6 @@
+# SwayOSD — shows the volume and brightness when you change them (the keys are at the end of hypr/keybinds.lua)
+# Its colours are in style.css. After editing, log out and in again. All options: /etc/xdg/swayosd/config.toml
+
+[server]
+show_percentage = true
+min_brightness = 5          # never completely dark

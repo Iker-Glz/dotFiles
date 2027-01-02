@@ -39,7 +39,7 @@ wifi() {   # wifi [again]
     # when you ask for it, or when there's (almost) nothing to show
     list="$(scan no)"
     if [[ ${1:-} == again || $(grep -c . <<<"$list") -lt 2 ]]; then
-        notify-send -t 3000 "Looking for Wi-Fi networks..." || true
+        notify-send -e -t 3000 "Looking for Wi-Fi networks..." || true      # -e: don't keep it in the panel (Super+N)
         if [[ ${1:-} == again ]]; then list="$(scan yes)"; else list="$(scan auto)"; fi
     fi
 

@@ -9,6 +9,15 @@
 --   HiDPI laptop at 160% scaling:
 --     hl.monitor({ output = "eDP-1", mode = "2560x1600@165", position = "0x0", scale = 1.6 })
 
+-- The laptop's own screen. Hyprland would choose 1.5 by itself: everything a bit bigger, but less fits
+-- (the top bar gets crowded). If the text is too small for you, write 1.5 here
+hl.monitor({
+    output   = "eDP-1",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 1.25,
+})
+
 -- Fallback rule for any screen without its own rule
 hl.monitor({
     output   = "",

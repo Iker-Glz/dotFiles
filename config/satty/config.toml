@@ -1,0 +1,12 @@
+# satty — draw on a screenshot: Super+Shift+S, then click its notification
+#   keys:  Enter = copy and close,  Ctrl+S = save and close,  Ctrl+Z = undo,  Esc = close
+# All options: https://github.com/Satty-org/Satty#configuration-file
+
+[general]
+initial-tool = "arrow"
+early-exit = ["all"]            # close after copying or saving
+copy-command = "wl-copy"
+output-filename = "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+[font]
+family = "JetBrainsMono Nerd Font"

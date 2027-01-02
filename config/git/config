@@ -25,6 +25,7 @@
     navigate = true             # press n / N to jump between files
     line-numbers = true
     dark = true
+    syntax-theme = Catppuccin Mocha
     # side-by-side = true       # uncomment for a split view on wide screens
 
 [merge]

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+# Bars that move with the music, for the top bar (config/waybar/config.jsonc). cava listens to what's playing and
+# writes the height of each bar as a number (config/cava/waybar.conf), and this draws them: ▁▂▃▄▅▆▇█
+#
+# After 3 seconds of silence it writes an empty line, and the top bar hides them. If cava closes, it opens it again.
+# Waybar has its own cava module, but Arch's version comes without it
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HEIGHTS = "▁▂▃▄▅▆▇█"
+SILENCE = 3
+CONFIG = Path.home() / ".config/cava/waybar.conf"
+
+shown = None
+
+
+def show(bars):
+    global shown
+    if bars != shown:      # only when they move, so the top bar doesn't work for nothing
+        print(bars, flush=True)
+        shown = bars
+
+
+show("")       # hidden until something sounds
+if not shutil.which("cava"):
+    sys.exit()
+
+while True:
+    last_sound = None
+    with subprocess.Popen(["cava", "-p", str(CONFIG)], stdout=subprocess.PIPE, text=True) as cava:
+        for line in cava.stdout:                                     # like "0;3;7;5;2;1;0;0;"
+            numbers = [int(number) for number in line.split(";") if number.strip()]
+            if any(numbers):
+                last_sound = time.monotonic()
+            if last_sound is None or time.monotonic() - last_sound > SILENCE:
+                show("")
+            else:
+                show("".join(HEIGHTS[number] for number in numbers))
+    show("")
+    time.sleep(5)

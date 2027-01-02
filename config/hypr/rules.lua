@@ -68,12 +68,32 @@ hl.window_rule({
     opaque = true,
 })
 
--- The top bar and its menus, the launcher and notifications aren't windows but "layers", and they set
--- their own transparency. This blurs the wallpaper behind them, like behind the windows.
+-- Photos, videos and satty (where you draw on a screenshot) are solid, so you see their real colours
+hl.window_rule({
+    name   = "photos-and-videos",
+    match  = { class = "^(imv|mpv|com.gabm.satty)$" },
+    opaque = true,
+})
+hl.window_rule({
+    name  = "float-satty",
+    match = { class = "^(com.gabm.satty)$" },
+    float = true,
+})
+
+-- The top bar and its menus, the launcher, notifications and the volume pop-up aren't windows but "layers",
+-- and they set their own transparency. This blurs the wallpaper behind them, like behind the windows.
 hl.layer_rule({
     name         = "blur-layers",
-    match        = { namespace = "^(waybar|rofi|notifications)$" },
+    match        = { namespace = "^(waybar|rofi|swaync-notification-window|swaync-control-center|swayosd)$" },
     blur         = true,
     xray         = true,   -- show the wallpaper, not the windows under them
     ignore_alpha = 0.2,    -- don't blur the empty corners outside their rounded border
+})
+
+-- When you choose a region for a screenshot, the shade over the screen goes away at once.
+-- If it faded out, it would be in the screenshot
+hl.layer_rule({
+    name    = "region-without-fade",
+    match   = { namespace = "^selection$" },
+    no_anim = true,
 })

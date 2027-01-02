@@ -1,5 +1,9 @@
 # Created by install.sh when it moves your old configs out of the way
 backup/
+# btop and cava write these themselves in their folder, which is a link to this repo
+config/btop/btop.conf
+config/cava/shaders/
+config/cava/themes/
 # Editor / OS junk
 .vscode/
 *.swp

@@ -12,7 +12,7 @@ opt.termguicolors = true     -- full colors in kitty
 opt.signcolumn = "yes"       -- keep the left column steady
 opt.scrolloff = 8            -- keep 8 lines visible above/below the cursor
 opt.wrap = false
-vim.cmd.colorscheme("habamax")  -- built-in dark theme
+vim.cmd.colorscheme("catppuccin")  -- comes with Neovim. Its background is the same as kitty's, so it's see-through
 
 -- Editing
 opt.mouse = "a"              -- click, select and scroll with the mouse

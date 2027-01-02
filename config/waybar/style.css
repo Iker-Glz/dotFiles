@@ -22,13 +22,14 @@ window#waybar {
     border-radius: 12px;
 }
 
-/* Everything on the left is pink, the middle purple and the right blue */
+/* The left is pink (except the music), the middle purple and the right blue */
 .modules-left   { color: @pink; }
 .modules-center { color: @purple; }
 .modules-right  { color: @blue; }
 
 #custom-home, #window, #custom-kitty, #custom-wpilib, #custom-chrome, #mpris,
-#clock, #network, #pulseaudio, #cpu, #memory, #custom-gpu, #temperature, #battery, #custom-power {
+#custom-cava, #clock, #custom-recording, #network, #pulseaudio, #cpu, #memory, #custom-gpu, #temperature, #battery,
+#custom-power {
     padding: 0 9px;
     margin: 4px 0;
     border-radius: 8px;
@@ -36,7 +37,8 @@ window#waybar {
 
 /* The ones you can click light up under the mouse */
 #custom-home:hover, #custom-kitty:hover, #custom-wpilib:hover, #custom-chrome:hover, #mpris:hover,
-#network:hover, #pulseaudio:hover, #cpu:hover, #memory:hover, #custom-gpu:hover, #custom-power:hover {
+#custom-cava:hover, #clock:hover, #custom-recording:hover, #network:hover, #pulseaudio:hover, #cpu:hover, #memory:hover,
+#custom-gpu:hover, #custom-power:hover {
     background-color: @surface;      /* not "background", which would remove the drawings of the task manager */
 }
 
@@ -72,9 +74,14 @@ window#waybar {
     color: alpha(@base, 0.85);
 }
 
-/* What's playing: small text, then the three buttons close together */
+/* What's playing: purple, small text, then the three buttons close together */
+#mpris, #custom-cava { color: @purple; }
 #mpris.song { font-size: 11px; padding-right: 4px; }
 #mpris.previous, #mpris.play, #mpris.next { font-size: 16px; padding: 0 5px; }
+#custom-cava { font-size: 10px; letter-spacing: 1px; padding: 0 4px; }
+
+/* The red dot while you record the screen */
+#custom-recording { color: @red; font-size: 16px; }
 
 /* The mini task manager: each drawing goes in the empty space on the left of its number.
    They don't follow @blue: to change their colour, change it in the files too */

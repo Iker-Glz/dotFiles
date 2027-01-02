@@ -86,6 +86,7 @@ Then:
       and adds GRUB entries for snapshots.
 - [ ] **Reboot.** Check that the GRUB menu shows **Arch** and **Windows Boot Manager**.
       If Windows is missing, run `sudo grub-mkconfig -o /boot/grub/grub.cfg` and look for "Found Windows Boot Manager".
+      If the menu looks broken, delete the `GRUB_THEME` line in `/etc/default/grub` and run that same command.
       If the laptop starts Windows directly, open the BIOS and move **GRUB** to the top of the boot order.
 - [ ] `hyprctl configerrors` shows nothing.
 - [ ] `snapper list` shows the "dotFiles install baseline" snapshot.

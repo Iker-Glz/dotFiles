@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Puts the Catppuccin colours in VS Code: in the normal one and in WPILib's, which has its own settings.
+# install.sh and frc-install run it. If you've already chosen a theme, it stays.
+# To change it later, in VS Code:  Ctrl+K Ctrl+T
+set -euo pipefail
+shopt -s nullglob
+
+EXTENSION=catppuccin.catppuccin-vsc
+THEME="Catppuccin Mocha"
+
+set_theme() {   # set_theme <name> <command> <settings file> <extensions folder>
+    local name="$1" code="$2" settings="$3" installed
+    if grep -qs '"workbench.colorTheme"' "$settings"; then return 0; fi
+
+    printf '\e[1;34m::\e[0m %s\n' "$name: Catppuccin colours..."
+    installed=("$4/$EXTENSION"-*/)
+    if (( ! ${#installed[@]} )) && ! "$code" --install-extension "$EXTENSION" >/dev/null; then
+        printf '\e[1;33m!!\e[0m %s\n' "Couldn't download the theme, so $name keeps its normal look. Run code-theme again later." >&2
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$settings")"
+    if [[ -s $settings ]]; then
+        sed -i "0,/{/s//{\n  \"workbench.colorTheme\": \"$THEME\",/" "$settings"
+    else
+        printf '{\n  "workbench.colorTheme": "%s"\n}\n' "$THEME" > "$settings"
+    fi
+}
+
+if command -v code &>/dev/null; then
+    set_theme "VS Code" code "${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/settings.json" "$HOME/.vscode/extensions"
+fi
+for app in "$HOME"/wpilib/*/vscode/VSCode-linux-*/ "${XDG_DATA_HOME:-$HOME/.local/share}"/wpilib/*/vscode/VSCode-linux-*/; do
+    set_theme "WPILib's VS Code" "${app}bin/code" "${app}data/user-data/User/settings.json" "${app}data/extensions"
+done

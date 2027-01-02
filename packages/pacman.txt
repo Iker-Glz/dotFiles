@@ -43,16 +43,20 @@ sddm                    # login screen
 qt5-wayland
 qt6-wayland
 waybar
-mako
+swaync                  # notifications, and the panel that keeps them (Super+N)
 libnotify               # lets scripts show notifications (notify-send)
+swayosd                 # shows the volume and brightness when you change them
+hyprsunset              # night light, from 21:00 to 5:00
 rofi                    # rofi >= 2.0 supports Wayland natively
 rofi-calc
 rofi-emoji
 wl-clipboard
 cliphist
-grim
-slurp
-hyprshot                # screenshots (Super+Shift+S)
+grim                    # screenshots of a region (Super+Shift+S)...
+slurp                   # ...that you choose with this...
+satty                   # ...and draw on with this
+wf-recorder             # records a region of the screen (Super+Shift+R)
+hyprshot                # full screenshots (Print)
 
 # ── Apps ──
 kitty
@@ -62,6 +66,8 @@ gvfs
 file-roller
 obsidian                # notes, saved as Markdown files in a normal folder
 spotify-launcher        # Spotify: downloads the official app the first time you open it, and updates it
+imv                     # photos (arrows = next and previous)
+mpv                     # videos
 btop
 fastfetch
 nwg-look                # GUI to set GTK theme / icons / cursor
@@ -84,12 +90,13 @@ gnome-keyring           # stores VS Code / GitHub / browser logins
 libsecret
 seahorse                # GUI to see saved passwords
 
-# ── Fonts & icons ──
+# ── Fonts, icons & theme ──
 ttf-jetbrains-mono-nerd
 noto-fonts
 noto-fonts-emoji
 noto-fonts-cjk
 papirus-icon-theme
+adw-gtk-theme           # dark look for GTK apps (Thunar, the volume mixer...)
 
 # ── Terminal goodies ──
 zsh
@@ -105,6 +112,7 @@ bat
 eza
 zoxide
 lazygit
+cava                    # bars that move with the music (the top bar uses it too)
 neovim                  # terminal code editor (config in config/nvim)
 
 # ── Coding / FRC ──

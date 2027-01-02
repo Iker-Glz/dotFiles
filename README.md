@@ -3,7 +3,7 @@
 My Arch Linux + Hyprland setup, built to code FRC robots with WPILib 2027 (and Android apps on the side).
 
 Theme: **Catppuccin Mocha** everywhere: boot menu, login screen, Hyprland borders, top bar, launcher, notifications, lock screen, kitty
-and what runs inside it (prompt, fastfetch, Neovim, btop, fzf, bat, git diffs, cava). GTK apps, like Thunar, are dark grey.
+and what runs inside it (prompt, fastfetch, Neovim, btop, fzf, bat, git diffs, cava), VS Code. GTK apps, like Thunar, are dark grey.
 
 ## What's in here
 
@@ -11,7 +11,7 @@ and what runs inside it (prompt, fastfetch, Neovim, btop, fzf, bat, git diffs, c
 |---|---|
 | `config/hypr/` | Hyprland window manager (**Lua config**, Hyprland 0.57+), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper), hyprsunset (night light) |
 | `config/kitty/` | kitty terminal |
-| `config/fastfetch/` | The coloured system info a new kitty window shows |
+| `config/fastfetch/` | The coloured system info a new kitty window shows (`small.jsonc` in small windows) |
 | `config/rofi/` | **Alt+Space** launcher (PowerToys Run replacement) |
 | `config/waybar/` | [Top bar](#top-bar): home button, apps, music, clock, Wi-Fi, battery... |
 | `config/swaync/` | Notifications, and the panel that keeps them (`Super + N`) |
@@ -39,6 +39,8 @@ It's split into small files: `programs.lua` (default apps), `monitors.lua`, `loo
 `input.lua`, `autostart.lua`, `desktop.lua` (the home button), `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
 hyprlock, hypridle, hyprpaper and hyprsunset still use their `.conf` files.
 
+**Size of everything:** the laptop's screen is at 1.25x, in `monitors.lua`. 1.5 is bigger, but the top bar gets crowded.
+
 **Night light:** the screen gets warmer by itself from 21:00 to 5:00. The times and the colour are in `hyprsunset.conf`.
 
 ### Top bar
@@ -49,8 +51,8 @@ hyprlock, hypridle, hyprpaper and hyprsunset still use their `.conf` files.
 | Name of the active window | |
 | `>_` / `</>` / Chrome | Always there. Goes to kitty / VS Code / Chrome, or opens it if it's closed. Click again for its next window, middle button for a new one |
 | The other open apps | One symbol for each window. Goes to it |
-| Song and ⏮ ⏯ ⏭ | Controls what's playing. Hidden when there's nothing |
-| Bars that move with the music | Opens them big (cava). Hidden when nothing sounds |
+| Song and ⏮ ⏯ ⏭ (purple) | Controls what's playing. Hidden when there's nothing |
+| Bars that move with the music (purple) | Opens them big (cava). Hidden when nothing sounds |
 
 | Right (blue) | What a click does |
 |---|---|
@@ -110,7 +112,7 @@ cd ~/dotFiles
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update)
 6. with **GRUB**: shows **Windows** in the boot menu (os-prober), adds an entry for each snapshot and gives the menu the Catppuccin look
-7. links the configs and wallpapers (below), sets Chrome / Thunar / imv (photos) / mpv (videos) as default apps, makes GTK apps dark, applies the VS Code keyring fix, sets btop's colours and creates `~/XD` for your projects
+7. links the configs and wallpapers (below), sets Chrome / Thunar / imv (photos) / mpv (videos) as default apps, makes GTK apps dark, applies the VS Code keyring fix and its Catppuccin colours, sets btop's colours and creates `~/XD` for your projects
 
 Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/`, `home/*` into `~` and
 `wallpapers/*` into `~/Pictures/Wallpapers/`, so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
@@ -161,7 +163,7 @@ frc-install
 ## Terminal cheat sheet (zsh)
 
 Like Git Bash on Windows, a **new kitty window** goes to `~/XD` and runs `fastfetch` and `ls`. To run something else too,
-add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.jsonc`. Tabs (`Ctrl + Shift + T`) and splits
+add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/`. Tabs (`Ctrl + Shift + T`) and splits
 (`Ctrl + Shift + Enter`) skip that and stay in the folder you're in.
 
 | Type | What it does |
@@ -169,6 +171,7 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 | `frc-install` | Install or update **WPILib, the FIRST Driver Station, Choreo and WPI Emulator** (`--check` only shows what's new) |
 | `frc-build` / `frc-deploy` / `frc-sim` | Build, deploy or simulate, using the **Java of your project's WPILib version** (run inside a robot project) |
 | `frc-code` | Open WPILib's VS Code (`frc-code .` opens the project you're in) |
+| `code-theme` | Put the Catppuccin colours in VS Code and WPILib's (the installers already do it) |
 | `frc-vendordeps` | Add or update Phoenix 6 and ChoreoLib in a robot project |
 | `frc-java` | Point `JAVA_HOME` at WPILib's JDK in this terminal |
 | `claude` | Claude Code, working in the folder you're in. `Alt + V` pastes a screenshot into it (`Ctrl + V` pastes text) |

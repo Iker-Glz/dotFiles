@@ -1,6 +1,7 @@
 // waybar — the top bar. Docs: https://github.com/Alexays/Waybar/wiki
 //
-//   left (pink):      home, window name, kitty, VS Code, Chrome, the other open apps, what's playing, music bars
+//   left (pink):      home, window name, kitty, VS Code, Chrome, the other open apps.
+//                     Then, in purple: what's playing, music bars
 //   middle (purple):  date and time
 //   right (blue):     a red dot if you're recording, Wi-Fi, volume, processor / RAM / graphics use,
 //                     processor temperature, battery, power

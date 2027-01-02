@@ -22,7 +22,7 @@ window#waybar {
     border-radius: 12px;
 }
 
-/* Everything on the left is pink, the middle purple and the right blue */
+/* The left is pink (except the music), the middle purple and the right blue */
 .modules-left   { color: @pink; }
 .modules-center { color: @purple; }
 .modules-right  { color: @blue; }
@@ -74,7 +74,8 @@ window#waybar {
     color: alpha(@base, 0.85);
 }
 
-/* What's playing: small text, then the three buttons close together */
+/* What's playing: purple, small text, then the three buttons close together */
+#mpris, #custom-cava { color: @purple; }
 #mpris.song { font-size: 11px; padding-right: 4px; }
 #mpris.previous, #mpris.play, #mpris.next { font-size: 16px; padding: 0 5px; }
 #custom-cava { font-size: 10px; letter-spacing: 1px; padding: 0 4px; }

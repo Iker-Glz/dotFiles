@@ -275,6 +275,7 @@ install_wpilib() {   # install_wpilib <release JSON> <version>
     if [[ ! -e $link ]]; then ln -sfn "$folder" "$link"; fi
 
     echo "$2" > "$folder/.frc-install-version"
+    "$(dirname "$(realpath "$0")")/code-theme" || true      # its VS Code has its own settings, so its own colours too
     rm -rf "$UNPACKED" "$file"
     info "WPILib is in $folder"
 }

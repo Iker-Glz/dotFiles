@@ -1,0 +1,24 @@
+// fastfetch for small kitty windows: only the essentials, so it isn't cut off. The full one is config.jsonc.
+// home/.zshrc chooses between them. Try your changes with:
+//   fastfetch -c ~/.config/fastfetch/small.jsonc
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+    "logo": null,
+    "display": {
+        "separator": " ",
+        "key": { "type": "both-2", "width": 15 }
+    },
+    "modules": [
+        { "type": "title", "color": { "user": "#cba6f7", "at": "#6c7086", "host": "#89b4fa" } },
+        { "type": "separator", "outputColor": "#6c7086" },
+        { "type": "os",      "key": "OS",      "keyColor": "#f38ba8", "outputColor": "#f38ba8" },
+        { "type": "uptime",  "key": "Uptime",  "keyColor": "#fab387", "outputColor": "#fab387" },
+        { "type": "memory",  "key": "Memory",  "keyColor": "#f9e2af", "outputColor": "#f9e2af" },
+        { "type": "disk",    "key": "Disk",    "keyColor": "#a6e3a1", "outputColor": "#a6e3a1", "folders": "/" },
+        { "type": "battery", "key": "Battery", "keyColor": "#89dceb", "outputColor": "#89dceb" },
+        { "type": "wifi",    "key": "Wi-Fi",   "keyColor": "#89b4fa", "outputColor": "#89b4fa" },
+        "break",
+        { "type": "colors", "symbol": "circle" },
+        "break"
+    ]
+}

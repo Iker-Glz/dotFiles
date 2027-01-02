@@ -116,10 +116,10 @@ if [[ $KITTY_WINDOW_ID == 1 && $PPID == $KITTY_PID ]]; then   # first shell of a
         unset folder
     fi
     if (( $+commands[fastfetch] )); then                      # colours: ~/.config/fastfetch/config.jsonc
-        if (( COLUMNS >= 100 )); then
+        if (( COLUMNS >= 100 && LINES >= 32 )); then
             fastfetch
         else
-            fastfetch --logo none                             # narrow window: the logo wouldn't fit
+            fastfetch -c ~/.config/fastfetch/small.jsonc      # small window: the full one would be cut off
         fi
     fi
     ls

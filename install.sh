@@ -392,6 +392,9 @@ setup_user() {
         fi
     fi
 
+    # VS Code: Catppuccin colours, unless you chose others
+    run "$DOTFILES/bin/code-theme" || warn "Couldn't set the colours of VS Code. Run code-theme later."
+
     # btop rewrites its settings when it closes, so they aren't in the repo (see .gitignore), and these two go here.
     # It paints a solid background over kitty's see-through one, unless you tell it not to
     local btop="$HOME/.config/btop/btop.conf"

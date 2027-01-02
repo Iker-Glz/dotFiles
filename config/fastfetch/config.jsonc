@@ -1,5 +1,6 @@
 // fastfetch — the system info a new kitty window shows. Try your changes with:  fastfetch
 // Docs: https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+// Small windows show small.jsonc instead
 //
 // Each line has its own Catppuccin Mocha colour: "keyColor" is the name on the left,
 // "outputColor" is the info. Delete a line to hide it, or move it to change the order.

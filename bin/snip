@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Screenshots and videos of a part of the screen, like the Snipping Tool (the keys are in config/hypr/keybinds.lua)
+#
+#   snip photo     draw a rectangle: it's copied at once. Click its notification to draw on it (satty)
+#   snip video     draw a rectangle: it starts recording. The same again, or the red dot in the top bar, stops it
+#
+# Esc cancels. Videos go to ~/Videos/Recordings, without sound (add --audio to wf-recorder to record the microphone)
+set -euo pipefail
+
+# Lets you draw the rectangle, and prints where it is. It fails with Esc, or if you click without dragging
+choose() {
+    local area
+    area="$(slurp -d)" && [[ $area != *" 1x1" ]] && echo "$area"
+}
+
+# Shows a notification and waits for you to click it. It fails if you close it instead.
+# It goes to the panel (Super+N) after a few seconds, and clicking it there works too
+clicked() {
+    [[ "$(notify-send -A default=Open "$@")" == default ]]
+}
+
+photo() {
+    local area image
+    area="$(choose)" || return 0
+    image="$(mktemp --suffix=.png)"
+    grim -g "$area" "$image"
+    wl-copy --type image/png < "$image"
+    if clicked -i "$image" "Screenshot copied" "Click here to draw on it"; then
+        satty --filename "$image" || true
+    fi
+    rm -f "$image"
+}
+
+# The top bar shows a red dot while wf-recorder is open. This tells it to look again
+update_bar() { pkill -RTMIN+8 -x waybar || true; }
+
+video() {
+    local area file
+    if pkill -INT -x wf-recorder; then return 0; fi      # it was recording. The "snip" that started it does the rest
+    area="$(choose)" || return 0
+    file="$HOME/Videos/Recordings/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+    mkdir -p "$(dirname "$file")"
+
+    { sleep 0.3; update_bar; } &                         # wf-recorder needs a moment to open
+    wf-recorder -g "$area" -f "$file" || true            # stays here until you stop it
+    update_bar
+
+    if [[ ! -s $file ]]; then
+        notify-send "Couldn't record the screen" "To see why, run this in kitty:  snip video" || true
+    elif clicked "Recording saved" "Click here to watch it"; then
+        xdg-open "$file"
+    fi
+}
+
+case "${1:-}" in
+    photo|video) if pkill -x slurp; then exit 0; fi      # you were already choosing: the same keys cancel it
+                 "$1" ;;
+    *)           sed -n '2,7s/^# \{0,1\}//p' "$0"; [[ ${1:-} == -h || ${1:-} == --help ]] ;;
+esac

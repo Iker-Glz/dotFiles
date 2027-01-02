@@ -1,0 +1,15 @@
+/* SwayOSD in Catppuccin Mocha. Its own style loads first, so here is only what changes */
+window#osd {
+    background: rgba(30, 30, 46, 0.8);      /* the last number: 1 = solid, lower = more see-through */
+    border: 2px solid #89b4fa;
+}
+
+window#osd image,
+window#osd label {
+    color: #cdd6f4;
+    font-family: "JetBrainsMono Nerd Font";
+}
+
+/* The bar: what's empty and what's full */
+window#osd trough   { background: #45475a; }
+window#osd progress { background: #89b4fa; }

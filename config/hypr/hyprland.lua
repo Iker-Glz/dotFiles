@@ -19,6 +19,8 @@
 -- Each require() runs on its own: a mistake in one file doesn't stop the others.
 
 -- ── Environment ─────────────────────────────────────────────────────
+-- The mouse cursor. Hyprland tells GTK apps to use it too. For a black one: Bibata-Modern-Classic
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("HYPRSHOT_DIR", os.getenv("HOME") .. "/Pictures/Screenshots")

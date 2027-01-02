@@ -2,18 +2,23 @@
 
 My Arch Linux + Hyprland setup, built to code FRC robots with WPILib 2027 (and Android apps on the side).
 
-Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi, waybar, mako, hyprlock, starship).
+Theme: **Catppuccin Mocha** everywhere: boot menu, login screen, Hyprland borders, top bar, launcher, notifications, lock screen, kitty
+and what runs inside it (prompt, fastfetch, Neovim, btop, fzf, bat, git diffs, cava). GTK apps, like Thunar, are dark grey.
 
 ## What's in here
 
 | Path | What it is |
 |---|---|
-| `config/hypr/` | Hyprland window manager (**Lua config**, Hyprland 0.57+), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper) |
+| `config/hypr/` | Hyprland window manager (**Lua config**, Hyprland 0.57+), hyprlock (lock screen), hypridle (auto-sleep), hyprpaper (wallpaper), hyprsunset (night light) |
 | `config/kitty/` | kitty terminal |
 | `config/fastfetch/` | The coloured system info a new kitty window shows |
 | `config/rofi/` | **Alt+Space** launcher (PowerToys Run replacement) |
 | `config/waybar/` | [Top bar](#top-bar): home button, apps, music, clock, Wi-Fi, battery... |
-| `config/mako/` | Notification popups |
+| `config/swaync/` | Notifications, and the panel that keeps them (`Super + N`) |
+| `config/swayosd/` | The pop-up with the volume or brightness when you change it |
+| `config/satty/` | satty, where you draw on a screenshot |
+| `config/cava/` | Bars that move with the music, in the top bar and in the terminal |
+| `config/btop/`, `config/bat/` | The colours of btop (task manager) and bat (shows files with colours) |
 | `config/yazi/` | yazi, a file manager inside the terminal |
 | `config/nvim/` | Neovim, a code editor inside the terminal (starter config: mouse, clipboard, `Ctrl+S` saves) |
 | `config/git/` | Git settings + **delta** for readable diffs |
@@ -32,7 +37,9 @@ Theme: **Catppuccin Mocha** everywhere (Hyprland borders, kitty, fastfetch, rofi
 Hyprland 0.57 only reads **`hyprland.lua`** (the old `hyprland.conf` format is gone).
 It's split into small files: `programs.lua` (default apps), `monitors.lua`, `look.lua`,
 `input.lua`, `autostart.lua`, `desktop.lua` (the home button), `keybinds.lua`, `rules.lua`. Saving any of them reloads Hyprland.
-hyprlock, hypridle and hyprpaper still use their `.conf` files.
+hyprlock, hypridle, hyprpaper and hyprsunset still use their `.conf` files.
+
+**Night light:** the screen gets warmer by itself from 21:00 to 5:00. The times and the colour are in `hyprsunset.conf`.
 
 ### Top bar
 
@@ -43,9 +50,11 @@ hyprlock, hypridle and hyprpaper still use their `.conf` files.
 | `>_` / `</>` / Chrome | Always there. Goes to kitty / VS Code / Chrome, or opens it if it's closed. Click again for its next window, middle button for a new one |
 | The other open apps | One symbol for each window. Goes to it |
 | Song and ⏮ ⏯ ⏭ | Controls what's playing. Hidden when there's nothing |
+| Bars that move with the music | Opens them big (cava). Hidden when nothing sounds |
 
 | Right (blue) | What a click does |
 |---|---|
+| Red dot | Stops recording the screen. Only there while you record |
 | Wi-Fi | Menu: choose a network, look for more, turn Wi-Fi off, settings |
 | Volume | Opens the mixer (scroll on it to change the volume) |
 | Use of the processor (chip), RAM (stick) and graphics (card with two fans) | Opens btop, the task manager |
@@ -57,9 +66,11 @@ same app. If neither is open, a click opens WPILib's. The middle button always o
 
 An app without its own symbol shows an empty window. To give it one, add it to the list in `wlr/taskbar`, in `config/waybar/config.jsonc`.
 
-The date and time are in the middle, in purple. The buttons are in `config/waybar/config.jsonc`, the colours in
-`config/waybar/style.css`, the drawings of the chip, RAM and graphics card
-in `config/waybar/icons/`, the two menus in `bin/bar-menu`, the graphics use in `bin/bar-gpu` and what the three fixed apps do in `bin/bar-app`.
+The date and time are in the middle, in purple. A click opens the notifications, like in Windows.
+
+The buttons are in `config/waybar/config.jsonc`, the colours in `config/waybar/style.css`, the drawings of the chip, RAM and graphics card
+in `config/waybar/icons/`, the two menus in `bin/bar-menu`, the graphics use in `bin/bar-gpu`, the music bars in `bin/bar-cava`
+(how many and how fast: `config/cava/waybar.conf`) and what the three fixed apps do in `bin/bar-app`.
 
 The graphics number is how much of the time they were awake, because Intel only gives the exact use to root. It can read a bit
 higher than the real one. With an NVIDIA card it doesn't show.
@@ -74,10 +85,10 @@ You can see the wallpaper through every app. To change how much (1 = solid, lowe
 | What | Where |
 |---|---|
 | All apps: VS Code, AdvantageScope, Chrome, Spotify... | `active_opacity` and `inactive_opacity` in `config/hypr/look.lua` |
-| kitty and what runs inside it (yazi, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
-| Top bar and its menus, launcher, notifications | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi` and `config/mako/config` |
+| kitty and what runs inside it (yazi, Neovim, btop...) | `background_opacity` in `config/kitty/kitty.conf` |
+| Top bar and its menus, launcher, notifications, volume pop-up | The background colour in `config/waybar/style.css`, `config/rofi/catppuccin.rasi`, `config/swaync/style.css` and `config/swayosd/style.css` |
 
-Fullscreen windows stay solid (except kitty). To keep an app solid too, give it a rule with `opaque = true` in `config/hypr/rules.lua`.
+Fullscreen windows stay solid (except kitty), and so do photos and videos. To keep an app solid too, give it a rule with `opaque = true` in `config/hypr/rules.lua`.
 
 **To change a wallpaper**, put the image in `wallpapers/`, run `./install.sh` and write its name in
 `config/hypr/hyprpaper.conf` (desktop, shows the next time you log in) or `config/hypr/hyprlock.conf` (lock screen).
@@ -94,12 +105,12 @@ cd ~/dotFiles
 
 `./install.sh --packages`:
 1. installs everything in `packages/` (plus the **AUR helper yay**), and **video drivers for your GPU** (Intel/AMD detected automatically; NVIDIA gets a warning with the setup guide)
-2. enables Wi-Fi, Bluetooth, the login screen and finding the robot by name (`robot.local`)
+2. enables Wi-Fi, Bluetooth, the login screen (with the Catppuccin look) and finding the robot by name (`robot.local`)
 3. adds you to the `kvm` group (Android emulator) and sets up podman for distrobox
 4. makes **zsh** your shell
 5. if your disk is **btrfs**: sets up **snapper** (a snapshot before/after every update)
-6. with **GRUB**: shows **Windows** in the boot menu (os-prober) and adds a boot-menu entry for each snapshot
-7. links the configs and wallpapers (below), sets Chrome / Thunar as default apps, applies the VS Code keyring fix, makes btop see-through and creates `~/XD` for your projects
+6. with **GRUB**: shows **Windows** in the boot menu (os-prober), adds an entry for each snapshot and gives the menu the Catppuccin look
+7. links the configs and wallpapers (below), sets Chrome / Thunar / imv (photos) / mpv (videos) as default apps, makes GTK apps dark, applies the VS Code keyring fix, sets btop's colours and creates `~/XD` for your projects
 
 Plain `./install.sh` only does step 7. It **symlinks** `config/*` into `~/.config/`, `home/*` into `~` and
 `wallpapers/*` into `~/Pictures/Wallpapers/`, so editing `~/.config/kitty/kitty.conf` is really editing this repo → just `git commit` and push.
@@ -121,7 +132,9 @@ frc-install
 |---|---|---|
 | `Alt + Space` / `Super + Space` | App search (rofi), press again to close | PowerToys Run |
 | `Super + V` | Clipboard history | same |
-| `Super + Shift + S` | Screenshot region → clipboard | Snipping Tool |
+| `Super + N` | Notifications | same |
+| `Super + Shift + S` | Screenshot region → clipboard. Click its notification to draw on it | Snipping Tool |
+| `Super + Shift + R` | Record a region → `~/Videos/Recordings`, without sound. Press again to stop | same |
 | `Print` | Full screenshot → `~/Pictures/Screenshots` | same |
 | `Super + E` | File manager (Thunar) | Explorer |
 | `Super + Shift + E` | yazi (file manager in the terminal) | |
@@ -164,6 +177,8 @@ add it at the end of `home/.zshrc`; the colours are in `config/fastfetch/config.
 | `z part-of-a-folder` | Jump to a folder you've visited before (zoxide) |
 | `Ctrl + R` | Fuzzy-search your command history (fzf) |
 | `ll` / `la` / `tree` | Nicer file lists (eza) |
+| `bat file` | Show a file with colours |
+| `cava` | Bars that move with the music |
 | `open file` | Open with the default app |
 | `update` | Update everything (`yay -Syu`, snapshot taken first on btrfs) |
 | `Ctrl + ←/→`, `Ctrl + Backspace`, `Home`/`End` | Work like in Windows |

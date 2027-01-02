@@ -86,6 +86,11 @@ frc-java() {
 }
 
 # ── Tools (each line is skipped if the program isn't installed) ─────
+# fzf in Catppuccin Mocha. It has no background colour, so it's see-through like kitty
+export FZF_DEFAULT_OPTS="
+    --color=fg:#cdd6f4,fg+:#cdd6f4,bg+:#313244,hl:#f38ba8,hl+:#f38ba8,selected-bg:#45475a
+    --color=prompt:#cba6f7,info:#cba6f7,pointer:#f5e0dc,spinner:#f5e0dc,marker:#b4befe
+    --color=header:#f38ba8,label:#cdd6f4,border:#6c7086"
 (( $+commands[fzf] ))      && source <(fzf --zsh)              # Ctrl+R history search, Ctrl+T files, Alt+C folders
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"        # z <part of a folder name> jumps there
 (( $+commands[starship] )) && eval "$(starship init zsh)"      # the prompt (config: ~/.config/starship.toml)

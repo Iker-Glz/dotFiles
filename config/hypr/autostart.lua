@@ -2,8 +2,10 @@
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")                                  -- top bar
-    hl.exec_cmd("mako")                                    -- notifications
+    hl.exec_cmd("swaync")                                  -- notifications, and the panel that keeps them (Super+N)
+    hl.exec_cmd("swayosd-server")                          -- shows the volume and brightness when you change them
     hl.exec_cmd("hyprpaper")                               -- wallpaper
+    hl.exec_cmd("hyprsunset")                              -- night light, from 21:00 to 5:00 (see hyprsunset.conf)
     hl.exec_cmd("hypridle")                                -- auto lock / sleep
     hl.exec_cmd("nm-applet --indicator")                   -- asks for Wi-Fi passwords, tells you when you connect
     hl.exec_cmd("blueman-applet")                          -- Bluetooth pairing (to open it: Alt+Space, "Bluetooth")

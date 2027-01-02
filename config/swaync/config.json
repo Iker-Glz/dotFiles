@@ -1,0 +1,18 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "layer": "top",
+  "timeout": 5,
+  "timeout-low": 5,
+  "timeout-critical": 0,
+  "notification-window-width": 380,
+  "control-center-width": 400,
+  "control-center-margin-top": 8,
+  "control-center-margin-right": 8,
+  "control-center-margin-bottom": 8,
+  "text-empty": "No notifications",
+  "widgets": ["title", "dnd", "notifications"],
+  "widget-config": {
+    "title": { "text": "Notifications", "button-text": "Clear all" },
+    "dnd": { "text": "Do not disturb" }
+  }
+}

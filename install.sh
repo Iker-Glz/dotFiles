@@ -182,6 +182,31 @@ setup_snapshots() {
     fi
 }
 
+# Write an option in /etc/default/grub. Arch has most of them there already, but commented out
+set_grub() {   # set_grub <option> <value>
+    if grep -q "$1=" /etc/default/grub; then
+        run sudo sed -i "s|^#\?[[:space:]]*$1=.*|$1=$2|" /etc/default/grub
+    else
+        run sudo sh -c "echo '$1=$2' >> /etc/default/grub"
+    fi
+}
+
+# The Catppuccin look of the boot menu. It goes next to the menu, in /boot, because GRUB can always read that
+setup_grub_theme() {
+    local theme=catppuccin-mocha-grub-theme tmp
+    if grep -q '^GRUB_THEME=' /etc/default/grub; then return 0; fi     # it's there already, or you chose another one
+    info "GRUB: Catppuccin look for the boot menu..."
+    tmp="$(mktemp -d)"
+    if run git clone --quiet --depth 1 https://github.com/catppuccin/grub.git "$tmp/grub" \
+        && run sudo mkdir -p /boot/grub/themes \
+        && run sudo cp -r "$tmp/grub/src/$theme" /boot/grub/themes/; then
+        set_grub GRUB_THEME "\"/boot/grub/themes/$theme/theme.txt\""
+    else
+        warn "Couldn't get the GRUB theme, so the menu keeps its normal look. Run ./install.sh --packages again later."
+    fi
+    rm -rf "$tmp"
+}
+
 # GRUB: Arch ships os-prober switched off, so Windows would be missing from
 # the boot menu. Turn it on, then rebuild the menu (this also adds the
 # snapshot entries from grub-btrfs).
@@ -189,12 +214,9 @@ setup_grub() {
     if (( ! USES_GRUB )) || [[ ! -f /etc/default/grub ]]; then return 0; fi
     if ! grep -q '^GRUB_DISABLE_OS_PROBER=false' /etc/default/grub; then
         info "GRUB: turning on os-prober so Windows shows up in the boot menu..."
-        if grep -q 'GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
-            run sudo sed -i 's/^#\?[[:space:]]*GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub
-        else
-            run sudo sh -c 'echo "GRUB_DISABLE_OS_PROBER=false" >> /etc/default/grub'
-        fi
+        set_grub GRUB_DISABLE_OS_PROBER false
     fi
+    setup_grub_theme
     info "Rebuilding the GRUB boot menu..."
     run sudo grub-mkconfig -o /boot/grub/grub.cfg
 }
@@ -216,6 +238,19 @@ setup_robot_names() {
     fi
 }
 
+# The look of the login screen. It only writes this file if it isn't there, so you can change it later
+setup_login_theme() {
+    local theme=catppuccin-mocha-blue conf=/etc/sddm.conf.d/theme.conf
+    if [[ -f $conf ]]; then return 0; fi
+    if (( ! DRY_RUN )) && [[ ! -d /usr/share/sddm/themes/$theme ]]; then
+        warn "The Catppuccin login screen isn't installed, so it keeps its normal look. Run ./install.sh --packages again later."
+        return 0
+    fi
+    info "Login screen: Catppuccin look..."
+    run sudo mkdir -p /etc/sddm.conf.d
+    run sudo sh -c "printf '%s\n' '[Theme]' 'Current=$theme' 'CursorTheme=Bibata-Modern-Ice' 'CursorSize=24' > $conf"
+}
+
 setup_system() {
     if ! is_arch; then return 0; fi
 
@@ -223,6 +258,7 @@ setup_system() {
     run sudo systemctl enable --now NetworkManager.service
     run sudo systemctl enable --now bluetooth.service
     run sudo systemctl enable sddm.service                 # login screen (starts next boot)
+    setup_login_theme
     setup_robot_names
 
     # kvm: fast Android emulator
@@ -296,6 +332,25 @@ link_configs() {
 # ══════════════════════════════════════════════════════════════════
 #  Per-user settings that can't be a symlink
 # ══════════════════════════════════════════════════════════════════
+# The look of GTK apps. What you've already chosen stays (to change it, open nwg-look)
+set_gtk() {   # set_gtk <option> <value>
+    if [[ -n "$(dconf read "/org/gnome/desktop/interface/$1")" ]]; then return 0; fi
+    info "GTK apps: $1 = $2..."
+    run dconf write "/org/gnome/desktop/interface/$1" "'$2'" \
+        || warn "Couldn't set it. Run ./install.sh again from kitty, inside Hyprland."
+}
+
+set_btop() {   # set_btop <option> <value>
+    local conf="$HOME/.config/btop/btop.conf"
+    if (( DRY_RUN )); then return 0; fi
+    mkdir -p "$(dirname "$conf")"
+    if grep -qs "^$1 *=" "$conf"; then
+        sed -i "s/^$1 *=.*/$1 = $2/" "$conf"
+    else
+        echo "$1 = $2" >> "$conf"
+    fi
+}
+
 setup_user() {
     # Your name/email live here, so `git config --global` never writes into this repo
     if [[ ! -e "$HOME/.gitconfig" ]]; then
@@ -305,11 +360,22 @@ setup_user() {
         fi
     fi
 
-    # Chrome opens links, Thunar opens folders (stops VS Code from grabbing "open folder")
+    # Chrome opens links, Thunar opens folders (stops VS Code from grabbing "open folder"). "imv-dir" is imv, but
+    # the arrows also go to the other photos of the folder
     if command -v xdg-mime &>/dev/null; then
-        info "Default apps: Chrome for links, Thunar for folders..."
+        info "Default apps: Chrome for links, Thunar for folders, imv for photos, mpv for videos..."
         run xdg-mime default google-chrome.desktop x-scheme-handler/http x-scheme-handler/https text/html
         run xdg-mime default thunar.desktop inode/directory
+        run xdg-mime default imv-dir.desktop image/png image/jpeg image/gif image/bmp image/tiff
+        run xdg-mime default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime video/x-msvideo video/mpeg
+    fi
+
+    # GTK apps (Thunar, the volume mixer...) in dark, with the Papirus icons. Hyprland tells them the cursor by
+    # itself (XCURSOR_THEME in hyprland.lua)
+    if command -v dconf &>/dev/null; then
+        set_gtk gtk-theme adw-gtk3-dark
+        set_gtk color-scheme prefer-dark
+        set_gtk icon-theme Papirus-Dark
     fi
 
     # VS Code can't detect the keyring on Hyprland by itself, so tell it which one to use
@@ -326,19 +392,17 @@ setup_user() {
         fi
     fi
 
-    # btop paints a solid background over kitty's see-through one, unless you tell it not to. It rewrites
-    # this file when it closes, so if it was a link, the repo would always have changes to commit
+    # btop rewrites its settings when it closes, so they aren't in the repo (see .gitignore), and these two go here.
+    # It paints a solid background over kitty's see-through one, unless you tell it not to
     local btop="$HOME/.config/btop/btop.conf"
     if ! grep -qis '^theme_background *= *false' "$btop"; then
         info "btop: see-through background, like the rest of kitty..."
-        if (( ! DRY_RUN )); then
-            mkdir -p "$(dirname "$btop")"
-            if grep -qs '^theme_background' "$btop"; then
-                sed -i 's/^theme_background.*/theme_background = false/' "$btop"
-            else
-                echo 'theme_background = false' >> "$btop"
-            fi
-        fi
+        set_btop theme_background false
+    fi
+    # The colours are in config/btop/themes. If you chose others in btop, they stay
+    if ! grep -qs '^color_theme' "$btop" || grep -qs '^color_theme *= *"Default"' "$btop"; then
+        info "btop: Catppuccin colours..."
+        set_btop color_theme '"catppuccin_mocha"'
     fi
 
     # Your projects folder: new kitty windows open in it (see the end of home/.zshrc)

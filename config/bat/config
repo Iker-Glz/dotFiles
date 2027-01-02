@@ -1,0 +1,2 @@
+# bat — shows a file with colours, like cat. Other themes:  bat --list-themes
+--theme="Catppuccin Mocha"
